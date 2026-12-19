@@ -1,8 +1,8 @@
 // Offline support: precaches ONLY the app's own static files.
 // It never caches or requests anything derived from user input.
-const VERSION = "kn-v6";
+const VERSION = "kn-v7";
 const ASSETS = [
-  "./", "index.html", "eval.html", "manifest.webmanifest", "icons/icon.svg", "css/style.css",
+  "./", "index.html", "eval.html", "manifest.json", "icons/icon.svg", "css/style.css",
   "practice.html", "partner.html", "css/partner.css",
   "js/app.js", "js/engine.js", "js/model.js", "js/i18n.js", "js/metrics.js", "js/eval.js",
   "js/practice.js", "js/partner.js", "js/sdk.js", "js/cost.js",

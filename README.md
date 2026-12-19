@@ -6,7 +6,7 @@ Paste a loan message (SMS, WhatsApp text or ad). KarzNazar tells you in **Englis
 
 > ⚠️ **Simulation.** All sample messages, lender names and domains are fictional (`*.example`). The lender directory is a demo fixture, **not RBI data**. This is not a lender, not financial or legal advice, and not affiliated with RBI.
 
-**Live demo:** _add deployed link_ · **Evaluation page:** `/eval.html`
+**Live demo:** https://karznazar-pnfu.onrender.com · **Evaluation:** https://karznazar-pnfu.onrender.com/eval.html · **Practice:** https://karznazar-pnfu.onrender.com/practice.html · **Bank SDK demo:** https://karznazar-pnfu.onrender.com/partner.html
 
 ---
 

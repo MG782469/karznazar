@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>KarzNazar for banks & apps — SDK demo</title>
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/partner.css">
+  <script type="module" src="js/partner.js"></script>
+</head>
+<body>
+  <header class="top">
+    <div class="wrap top-row">
+      <div class="brand">
+        <img src="icons/icon.svg" alt="" width="40" height="40">
+        <div><p class="name">KarzNazar <span class="id">SDK</span></p><p class="tagline">For banks, NBFCs, UPI and messaging apps</p></div>
+      </div>
+      <nav class="nav"><a href="index.html">Checker</a><a href="practice.html">Practice</a><a href="partner.html" aria-current="page">For banks</a><a href="eval.html">Evaluation</a></nav>
+    </div>
+  </header>
+  <div class="sim" role="note"><div class="wrap"><strong>⚠</strong> SIMULATION — "DemoBank" is a fictional app. All messages, lenders and links are fictional.</div></div>
+
+  <main class="wrap partner">
+    <section class="pitch">
+      <h1>Protect customers inside the app they already trust</h1>
+      <p class="lead">A partner app drops in the KarzNazar SDK. Every loan message a customer opens is checked <strong>on the phone</strong>. The message never reaches the partner's servers or ours.</p>
+      <ul class="facts">
+        <li><strong id="sdkSize">~42 KB</strong><span>gzipped: engine + classifier + rules + directory</span></li>
+        <li><strong>0</strong><span>network calls per check</span></li>
+        <li><strong id="sdkMs">&lt;1 ms</strong><span>per message, measured live below</span></li>
+        <li><strong>3</strong><span>languages: English, हिंदी, Hinglish</span></li>
+      </ul>
+      <h2>Integration: 2 lines</h2>
+<pre class="code"><code>const guard = await createGuard({ lang: "hinglish" });
+const result = guard.check(message.text); // { level, title, reasons, links }</code></pre>
+      <h2>Who pays and why</h2>
+      <table>
+        <tr><th>Buyer</th><th>Why they pay</th><th>Model (hypothesis)</th></tr>
+        <tr><td>Banks & NBFCs</td><td>Fewer fraud complaints and support calls; brand misuse by fake lenders hurts trust</td><td>Annual licence, e.g. ₹1–3 lakh pilot</td></tr>
+        <tr><td>UPI & wallet apps</td><td>Warn before a risky "pay fee to unlock loan" payment</td><td>Per active user / month</td></tr>
+        <tr><td>Telecom & messaging</td><td>On-device scam labels without reading messages on servers</td><td>Enterprise licence</td></tr>
+        <tr><td>Govt, CSR, NGOs</td><td>Financial-literacy drives (Practice mode)</td><td>Grants; free for citizens</td></tr>
+      </table>
+      <p class="note">Pricing is a hypothesis to validate with pilots, not revenue. The consumer checker stays free, with no ads and no lender referrals.</p>
+    </section>
+
+    <section class="phone-wrap" aria-label="DemoBank app with KarzNazar inside">
+      <div class="phone">
+        <div class="phone-top"><span>9:41</span><span>DemoBank</span><span>●●●</span></div>
+        <div class="app-bar"><span class="app-logo">D</span> <span>DemoBank · Messages</span></div>
+        <ul id="inbox" class="inbox"></ul>
+        <div id="sheet" class="sheet" hidden></div>
+        <div class="powered">Protected by KarzNazar · on-device</div>
+      </div>
+      <p class="note center">Tap a message. Badges are computed live by the SDK on this device.</p>
+    </section>
+  </main>
+  <footer class="wrap foot"><p>KarzNazar · HACKDAY 2.0 · FIN07 prototype. DemoBank is fictional and not a real bank.</p></footer>
+</body>
+</html>

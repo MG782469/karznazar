@@ -28,16 +28,24 @@ Paste a loan message (SMS, WhatsApp text or ad). KarzNazar tells you in **Englis
 | **Three honest verdicts** | ▲ *High risk* · ? *Needs checking* · ◆ *Few warning signs (not a guarantee)*. Shape + colour + text, never a green "safe". |
 | **What to do next** | "I have not paid" / "I already paid" branches with fixed official routes: Sanchar Saathi (Chakshu), 1930, cybercrime.gov.in, RBI Sachet, RBI CMS. |
 | **Voice** | "Listen" reads the verdict and top reasons with the device's own voice (Hindi if installed; Hinglish falls back to an Indian-English voice). It never reads the pasted message. |
+| **Catches disguised words** | A de-disguising layer undoes common filter-dodging tricks before the rules run: `O.T.P`, `o t p`, `0TP`, `p!n`, Cyrillic look-alike letters (`ОТР`), invisible characters, Devanagari digits and spaced `ओ टी पी`. When a warning sign is found **only** after undoing a disguise, that is itself reported as a warning sign. |
+| **Risky words marked in your own message** | The user's message is shown back with the exact risky phrases highlighted (red for hard stops, amber for other signs, grey for links), even when written as `O.T.P` or `0TP`. Rendered with text nodes only, never as HTML. |
+| **Genuine lender vs this message** | An 8-row checklist: what a genuine lender does (no fee before the loan, never asks for OTP, official app store, no contacts access, lawful recovery, checks repayment capacity, official website, KYC in its own app), with each row this message breaks shown in red. |
+| **Ask family before acting** | One button shares the verdict and the top reasons (never the message itself) through the phone's share sheet or the clipboard, in the chosen language. |
+| **Share → KarzNazar (Android)** | Installed as an app, KarzNazar appears in Android's share sheet. The shared text is held in the service worker's memory only, handed to the page once, checked, then forgotten. It is never cached or stored, and `?shared=1` is removed from the address bar. |
+| **Practice mode** | `/practice.html`: 8 fictional messages, the user guesses "scam" or "genuine", then the same engine explains what gives it away. Ends with a score and 5 rules to remember. Built for financial-literacy drives. |
+| **Bank / app SDK demo** | `/partner.html`: a fictional "DemoBank" inbox where every message gets a live risk badge from `js/sdk.js`. Integration is 2 lines (`createGuard()` + `guard.check(text)`). About 42 KB gzipped, no network calls, about 1 ms per message. |
 | **Works offline** | PWA with a service worker that precaches only the app's own files. Tested: server stopped, page reloaded, message still checked. |
 
 ## Architecture
 
 ```
 index.html ─ js/app.js (UI; renders user text with textContent only)
+practice.html ─ js/practice.js     partner.html ─ js/partner.js ─ js/sdk.js
                │
                ▼
           js/engine.js  (pure functions, no DOM, no network)
-            normalize → text rules + negation → URL string analysis
+            normalize → de-disguise → text rules + negation → URL string analysis
             → directory cross-check → score with caps & hard stops → verdict
                │                      ▲
                └── js/model.js ───────┘  (bounded classifier safety net)
@@ -57,11 +65,11 @@ python -m http.server 5173      # or: npm run serve
 ## Tests and evaluation
 
 ```bash
-npm test          # 21 unit tests + evaluation on both test sets
+npm test          # 24 unit tests + evaluation on both test sets
 python -I scripts/train_model.py   # regenerate training corpus + model + parity reference
 ```
 
-Unit tests cover: JS/Python model parity (|Δp| ≤ 1e-5), no network APIs in the engine, negation and clause handling, Hindi `ने` vs `न`, APK hard stop even for a listed lender, brand-in-subdomain, look-alikes, `@` user-info, raw IP, `javascript:` links, short links, unknown lenders, out-of-scope text, empty/oversized input, the classifier safety net, and "classifier alone never gives High risk".
+Unit tests cover: JS/Python model parity (|Δp| ≤ 1e-5), no network APIs in the engine, negation and clause handling, Hindi `ने` vs `न`, APK hard stop even for a listed lender, brand-in-subdomain, look-alikes, `@` user-info, raw IP, `javascript:` links, short links, unknown lenders, out-of-scope text, empty/oversized input, the classifier safety net, "classifier alone never gives High risk", disguised OTP requests (`O.T.P`, `0TP`, `o t p`, Cyrillic, glued `u p i p i n`), amounts like `10k` / `5th` staying untouched, and disguised safety advice staying advice.
 
 **Results (measured, synthetic data only):**
 
@@ -73,13 +81,24 @@ Unit tests cover: JS/Python model parity (|Δp| ≤ 1e-5), no network APIs in th
 
 Steady-state analysis time is about **0.3 ms per message (p50)** on a laptop browser.
 
+**Robustness to disguised spellings.** Each scam-style message is rewritten automatically the way scammers dodge filters, then checked again. Legit messages get the same treatment to measure false alarms. Only messages the disguise actually changed are counted (hybrid engine):
+
+| Disguise | Fixture: warned (without de-disguising) | Held-out: warned (without) | False alarms on disguised legit messages |
+|---|---|---|---|
+| Dots (`O.T.P`) | 18/18 (8/18) | 11/11 (7/11) | 0 |
+| Spaces (`o t p`) | 18/18 (8/18) | 11/11 (7/11) | 0 |
+| Leetspeak (`0TP`, `f33`) | 17/17 (7/17) | 11/11 (8/11) | 0 |
+| Cyrillic look-alikes | 15/15 (9/15) | 11/11 (9/11) | 0 |
+| Invisible characters | 18/18 (18/18) | 11/11 (11/11) | 0 |
+| Devanagari digits + `ओ टी पी` | 2/2 (1/2) | 9/9 (8/9) | 0 |
+
 **Please read these numbers honestly.** Every message is synthetic and was written by the same team that wrote the rules, so these scores are optimistic and are **not real-world accuracy**. On these sets the rules already catch every scam-style message, so the classifier adds no measured gain. It is kept only as a safety net for paraphrases that match no rule (see the unit test "ML safety net"). The `/eval.html` page recomputes every number live in the browser.
 
 ## Data and privacy
 
 - Demo data only: `data/test-messages.csv` (research fixture, 60), `data/heldout-messages.csv` (36), `data/train-synthetic.csv` (template-generated training set, 237, with no overlap with the test sets). No real messages, numbers, UPI IDs or URLs.
 - `data/directory.json` is a **fictional** fixture. A production version would ship a dated, checksummed snapshot of RBI's *DLAs deployed by Regulated Entities* directory, subject to its terms. A listing is not an approval.
-- The pasted message is never stored, logged, uploaded or spoken aloud. `localStorage` holds only the chosen language.
+- The pasted message is never stored, logged, uploaded or spoken aloud. `localStorage` holds only the chosen language. "Ask family" shares only the verdict and reasons. Text shared from another app lives only in memory and is dropped after one hand-over.
 
 ## Limitations
 
@@ -90,7 +109,7 @@ Steady-state analysis time is about **0.3 ms per message (p50)** on a laptop bro
 
 ## Roadmap
 
-Real RBI directory snapshot with signed updates · Android share-sheet ("Share → KarzNazar") · on-device screenshot OCR · more Indian languages with native review · B2B on-device SDK for banks, NBFCs, UPI and telecom apps.
+Real RBI directory snapshot with signed updates · on-device screenshot OCR · more Indian languages with native review · native Android wrapper so the SDK can label SMS on arrival · pilots with a bank or NBFC through the SDK · user study with first-time borrowers.
 
 ## Originality
 

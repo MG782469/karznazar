@@ -172,3 +172,26 @@ table.cmp tr.bad td { background: var(--high-bg); }
 table.cmp tr.bad .st { color: var(--high); font-weight: 700; }
 .btn.family { margin-top: 10px; width: 100%; background: #fff; border-color: var(--navy); color: var(--navy); min-height: 44px; }
 .btn.family:hover { background: #eef3f7; }
+.nav { display: flex; gap: 4px; flex-wrap: wrap; }
+.nav a { color: #dfe8ee; text-decoration: none; padding: 8px 12px; border-radius: 8px; font-size: .9rem; min-height: 40px; display: inline-flex; align-items: center; }
+.nav a:hover { background: rgba(255,255,255,.1); }
+.nav a[aria-current="page"] { background: #fff; color: var(--navy); font-weight: 650; }
+
+/* practice quiz */
+.quiz { max-width: 720px; padding-top: 22px; padding-bottom: 20px; }
+.progress { height: 8px; background: #ebe6dc; border-radius: 99px; overflow: hidden; }
+.progress .bar { display: block; height: 100%; width: 0; background: var(--saffron); transition: width .3s; }
+.q-count { color: var(--muted); font-size: .85rem; margin: 10px 0 6px; }
+.q-msg { margin: 0; padding: 16px; background: #fffdf9; border: 1px solid var(--line); border-left: 4px solid var(--navy); border-radius: 10px; font-size: 1.08rem; line-height: 1.6; }
+.q-ask { font-weight: 650; margin: 18px 0 8px; }
+.q-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 8px; }
+.q-actions .btn { flex: 1; min-width: 160px; text-align: center; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; }
+.btn.q-scam { background: var(--high-bg); color: var(--high); border-color: var(--high); }
+.btn.q-genuine { background: var(--few-bg); color: var(--few); border-color: #8aa0b3; }
+.q-result { font-weight: 700; font-size: 1.1rem; padding: 12px; border-radius: 10px; margin: 16px 0 0; }
+.q-result.ok { background: #dff3e7; color: var(--ok); }
+.q-result.no { background: var(--high-bg); color: var(--high); }
+.q-next { margin-top: 16px; width: 100%; }
+.q-score { font-size: 1.6rem; font-weight: 800; color: var(--navy); margin: 4px 0 0; }
+.tips li { margin: 6px 0; font-weight: 550; }
+@media (prefers-reduced-motion: reduce) { .progress .bar { transition: none; } }

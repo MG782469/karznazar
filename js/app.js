@@ -37,7 +37,20 @@ async function init() {
   netStatus();
   if ("serviceWorker" in navigator) {
     navigator.serviceWorker.register("sw.js").then(() => navigator.serviceWorker.ready).then(netStatus).catch(() => {});
+    receiveShare();
   }
+}
+
+// Text shared from another app (Android share sheet) is handed over by the
+// service worker from memory; the ?shared=1 marker is removed from the address.
+function receiveShare() {
+  if (new URLSearchParams(location.search).get("shared") !== "1") return;
+  history.replaceState(null, "", location.pathname);
+  navigator.serviceWorker.addEventListener("message", (e) => {
+    if (e.data?.type !== "kn-share" || !e.data.text) return;
+    $("#msg").value = e.data.text; $("#claim").value = ""; count(); run();
+  }, { once: true });
+  navigator.serviceWorker.ready.then((reg) => (navigator.serviceWorker.controller || reg.active)?.postMessage("kn-take-share"));
 }
 
 function applyLang() {

@@ -45,6 +45,19 @@
       <button type="button" data-mode="rules" aria-pressed="false">Rules only</button>
     </div>
     <div id="out"></div>
+
+    <section class="card" id="yours" aria-labelledby="yoursTitle">
+      <h2 id="yoursTitle">Test it with your own messages</h2>
+      <p class="muted">The numbers above use messages our team wrote. For an <strong>independent</strong> check, write or paste messages yourself — one per line — and see how many the checker gets right. Everything runs on this device; nothing is sent or saved. Use made-up or anonymised messages and never paste a real OTP, PIN or account number.</p>
+      <div class="your-grid">
+        <label>Messages you consider <strong>scam</strong> (one per line)
+          <textarea id="yourScam" rows="6" spellcheck="false"></textarea></label>
+        <label>Messages you consider <strong>genuine</strong> (one per line)
+          <textarea id="yourLegit" rows="6" spellcheck="false"></textarea></label>
+      </div>
+      <button type="button" class="btn primary" id="yourRun">Check my messages</button>
+      <div id="yourOut" aria-live="polite"></div>
+    </section>
   </main>
   <footer class="wrap foot"><p>KarzNazar · HACKDAY 2.0 · FIN07 prototype. Synthetic data only.</p></footer>
 </body>

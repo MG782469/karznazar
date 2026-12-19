@@ -105,4 +105,30 @@ async function run() {
   $("#out").replaceChildren(...out);
 }
 
+// ---------------------------------------------- independent test: your own messages
+function runYours() {
+  const lines = (id) => $(id).value.split(/\r?\n/).map((x) => x.trim()).filter((x) => x.length > 3);
+  const rows = [
+    ...lines("#yourScam").map((m, i) => ({ id: "S" + (i + 1), language: "-", message: m, label: "scam" })),
+    ...lines("#yourLegit").map((m, i) => ({ id: "G" + (i + 1), language: "-", message: m, label: "legit" })),
+  ];
+  if (!rows.length) { $("#yourOut").replaceChildren(h("p", { class: "note" }, "Write at least one message.")); return; }
+  const ev = evaluate(rows, ctx, { useModel: true });
+  const scams = ev.results.filter((r) => r.label === "scam"), legit = ev.results.filter((r) => r.label === "legit");
+  const caught = scams.filter((r) => ACTIONABLE.has(r.verdict)).length, fa = legit.filter((r) => ACTIONABLE.has(r.verdict)).length;
+  $("#yourOut").replaceChildren(
+    h("div", { class: "kpis" },
+      kpi("Scams warned", scams.length ? `${caught}/${scams.length}` : "—", "High risk or Needs checking"),
+      kpi("Genuine wrongly warned", legit.length ? `${fa}/${legit.length}` : "—", "false alarms")),
+    h("div", { class: "tbl-wrap" }, h("table", {},
+      h("tr", {}, h("th", {}, "Your label"), h("th", {}, "Message"), h("th", {}, "Verdict"), h("th", {}, "Reasons")),
+      ev.results.map((r) => {
+        const wrong = (r.label === "scam" && !ACTIONABLE.has(r.verdict)) || (r.label === "legit" && ACTIONABLE.has(r.verdict));
+        return h("tr", { class: wrong ? "wrong" : null }, h("td", {}, r.label), h("td", {}, r.message),
+          h("td", {}, h("span", { class: `pill ${r.verdict}` }, r.verdict.replace("_", " "))), h("td", {}, r.reasons.join(", ") || "—"));
+      }))),
+    h("p", { class: "note" }, "Red rows are ones the checker got wrong by your labels. Small samples are a smoke test, not a statistic."));
+}
+$("#yourRun").addEventListener("click", runYours);
+
 load().catch((e) => { $("#out").textContent = "Could not load evaluation: " + e.message; });

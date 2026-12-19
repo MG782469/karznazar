@@ -1,3 +1,4 @@
+import { numberWords } from "./numwords.js";
 // KarzNazar detection engine — runs entirely on-device.
 // Pure functions, no DOM, no network. Shared by the browser app and Node tests.
 // Safety contract: this module never fetches, resolves, expands or opens any URL.
@@ -392,6 +393,14 @@ export function checkDirectory(claims, urls, directory) {
 }
 
 // ------------------------------------------------------------- decision
+// The questions that must ALL be answered (none with "not sure") before a
+// "not enough information" result may turn into a final one.
+export const CRITICAL_QUESTIONS = ["ADVANCE_FEE", "SECRET_REQUEST", "APK_INSTALL", "REMOTE_ACCESS"];
+function clarified(opts) {
+  if (opts.clarified) return true;
+  const asked = opts.asked || [];
+  return !opts.unsure && CRITICAL_QUESTIONS.every((id) => asked.includes(id));
+}
 // Words that ask the reader to finish an unexplained step before getting a loan.
 const PENDING_STEP = /\b(approved|pre-approved|approve ho|verification|verify karo|complete (the|your|remaining)|remaining step|ek step|step baaki|process (complete|pura)|activate|kyc (pending|complete|pura)|release (karne|ke liye|your)|unlock|claim (your|now)|congratulations|badhai)\b|स्वीकृत|मंज़ूर|सत्यापन|प्रक्रिया पूरी|केवाईसी पूरा/u;
 
@@ -406,12 +415,14 @@ export function analyze(text, ctx, opts = {}) {
   if (original.length > LIMITS.maxChars) return { verdict: "TOO_LONG" };
 
   const norm = normalizeText(original);
-  const clean = opts.deobfuscate === false ? norm : deobfuscate(norm);
+  // Amounts in words ("paanch sau rupaye") are read as digits before matching.
+  const plainView = numberWords(norm);
+  const clean = opts.deobfuscate === false ? plainView : numberWords(deobfuscate(norm));
   const { hits, negated } = matchTextRules(clean, rules);
   // Words that only match after undoing disguises → the disguise is itself a warning.
   let disguised = [];
-  if (clean !== norm) {
-    const plain = matchTextRules(norm, rules).hits;
+  if (clean !== plainView) {
+    const plain = matchTextRules(plainView, rules).hits;
     disguised = [...hits.keys()].filter((id) => !plain.has(id));
   }
   const urls = extractUrls(original).map((u) => analyzeUrl(u, directory));
@@ -488,7 +499,7 @@ export function analyze(text, ctx, opts = {}) {
   // result, until the user answers the follow-up questions.
   const dirOk = ["MATCH_NAME_AND_HOST", "MATCH_NAME_ONLY"].includes(dir.status);
   if (verdict === "FEW_SIGNS" && loanContext && evidence.size === 0 && negated.size === 0 && !dirOk &&
-      !opts.clarified && PENDING_STEP.test(clean)) verdict = "NEED_INFO";
+      !clarified(opts) && PENDING_STEP.test(clean)) verdict = "NEED_INFO";
 
   const reasons = [...evidence.values()].sort((a, b) =>
     (hardStops.includes(b.id) - hardStops.includes(a.id)) || (b.weight - a.weight));

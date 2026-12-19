@@ -1,7 +1,7 @@
 // Usage: node tests/engine.test.mjs
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
-import { analyze, parseCsv, normalizeText, registrableDomain } from "../js/engine.js";
+import { analyze, parseCsv, normalizeText, registrableDomain, CRITICAL_QUESTIONS } from "../js/engine.js";
 import { loadModel } from "../js/model.js";
 import { loanCost } from "../js/cost.js";
 
@@ -171,6 +171,20 @@ test("same message in English, Hindi and Hinglish gets the same verdict", () => 
   const groups = {};
   for (const r of parseCsv(read("data/language-triplets.csv"))) (groups[r.id.slice(0, 3)] ??= []).push(v(r.message).verdict);
   for (const [g, vs] of Object.entries(groups)) assert.equal(new Set(vs).size, 1, `${g}: ${vs.join(" / ")}`);
+});
+
+test("amounts written in words count like digits", () => {
+  assert.equal(v("Loan ke liye pehle paanch sau rupaye bhejo").verdict, v("Loan ke liye pehle ₹500 bhejo").verdict);
+  assert.equal(v("लोन के लिए पहले पाँच सौ रुपये जमा करो").verdict, "HIGH");
+  assert.equal(v("Loan ke liye OTP mat do").verdict, "FEW_SIGNS"); // "do" (give) is not the number 2
+});
+test("'not enough information' stays until every key question is answered", () => {
+  const m = "DEMO: Your loan has been approved. Complete the remaining verification.";
+  assert.equal(v(m).verdict, "NEED_INFO");
+  assert.equal(analyze(m, ctx, { asked: ["ADVANCE_FEE"] }).verdict, "NEED_INFO");
+  assert.equal(analyze(m, ctx, { asked: CRITICAL_QUESTIONS, unsure: true }).verdict, "NEED_INFO");
+  assert.equal(analyze(m, ctx, { asked: CRITICAL_QUESTIONS }).verdict, "FEW_SIGNS");
+  assert.equal(analyze(m, ctx, { asked: CRITICAL_QUESTIONS, answers: ["SECRET_REQUEST"] }).verdict, "HIGH");
 });
 
 console.log(`${passed} tests passed${process.exitCode ? " (with failures)" : ""}`);

@@ -194,7 +194,7 @@ function followUp(r) {
   if (!["FEW_SIGNS", "CAUTION", "NEED_INFO"].includes(r.verdict) || !r.loanContext) return null;
   const have = new Set(r.reasons.map((e) => e.id));
   const q = FOLLOW.questions.find((x) => !have.has(x.id) && !asked.has(x.id));
-  if (!q || asked.size >= 3) return unsure ? h("p", { class: "note" }, FOLLOW[lang].unsureNote) : null;
+  if (!q) return unsure ? h("p", { class: "note" }, FOLLOW[lang].unsureNote) : null;
   const F = FOLLOW[lang];
   const answer = (yes, isUnsure) => {
     asked.add(q.id);
@@ -262,7 +262,7 @@ function run(keepAnswers = false) {
   if (!keepAnswers) { answers = []; asked = new Set(); unsure = false; previous = null; }
   const before = performance.getEntriesByType("resource").length;
   const text = $("#msg").value;
-  last = analyze(text, ctx, { claim: $("#claim").value, answers, clarified: asked.size > 0 && !unsure });
+  last = analyze(text, ctx, { claim: $("#claim").value, answers, asked: [...asked], unsure });
   last.original = text;
   last.timeline = $("#convo")?.checked ? conversation(text) : null;
   last.proof = measureProof(before, last.original);

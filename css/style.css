@@ -248,3 +248,11 @@ label.convo input { width: 20px; height: 20px; }
 .m-warn { background: var(--caution-bg); border-color: var(--caution); color: var(--caution); }
 .m-ok { background: var(--few-bg); border-color: #8aa0b3; color: var(--few); }
 .m-unk { background: #f3f4f6; border-color: #c4ccd3; color: #4b5563; }
+
+/* eval: test with your own messages */
+#yours { margin-top: 28px; }
+.your-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 10px 0; }
+@media (max-width: 640px) { .your-grid { grid-template-columns: 1fr; } }
+.your-grid label { display: flex; flex-direction: column; gap: 6px; font-size: .9rem; }
+.your-grid textarea { width: 100%; font: inherit; padding: 8px; border-radius: 10px; border: 1px solid #c4ccd3; }
+.pill.NEED_INFO { background: #fff8e1; color: #6b4e00; }

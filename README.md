@@ -31,7 +31,9 @@ Paste a loan message (SMS, WhatsApp text or ad). KarzNazar tells you in **Englis
 | **Understands context, not just keywords** | Negation before *or after* the words ("never share OTP", "pehle fee **mat dena**", "OTP kisi ko **na batayein**"), clause boundaries, conditional threats ("nahi bhara **to** photo viral"), and describing a threat vs making one. Tested on dangerous / protective **context pairs** against a plain keyword detector (table below). |
 | **Screen-share / remote-access rule** | "screen share karo", AnyDesk, TeamViewer, स्क्रीन शेयर → hard stop. |
 | **Fraud signs and borrowing cost, side by side** | Under every verdict, two separate meters: 🛡 *Fraud warning signs* (High / Some / Few / Unclear) and ₹ *Borrowing cost* (Extremely high / High / Usual range / Not enough figures, e.g. "₹2,000 extra in 7 days = 25% of the money you get"). A costly-but-not-fraudulent offer is never shown as simply "no warning signs". |
-| **"Not enough information yet"** | A loan message that asks you to finish an unexplained step ("approved — complete the remaining verification") with no warning sign and no verified lender gets an amber *Not enough information* result with the follow-up question right under it, never a calm result. Answering the questions moves it to a final verdict. |
+| **"Not enough information yet"** | A loan message that asks you to finish an unexplained step ("approved — complete the remaining verification") with no warning sign and no verified lender gets an amber *Not enough information* result with the follow-up question right under it, never a calm result. It stays there until **all four** key questions (advance payment, OTP/PIN, app from a link, screen share) are answered; any "Yes" raises the warning, any "Not sure" keeps it. |
+| **Amounts written in words** | "paanch sau rupaye", "do hazaar", "पाँच सौ रुपये", "five hundred rupees" are read as 500 / 2000, both for warning signs and for the cost analyser. Only phrases with *sau / hazaar / lakh* or a currency word are converted, so "OTP mat do" (do = give) is untouched. |
+| **Test it with your own messages** | On the evaluation page, anyone (e.g. a judge) can type their own scam and genuine messages and get caught / false-alarm counts instantly, on-device. This is the only test in the project not written by the team. |
 | **Same answer in every language** | A 3-language consistency test (12 situations × English, Hindi, Hinglish) runs with `npm test`. |
 | **Check the lender yourself** | Links to the RBI list of Digital Lending Apps, the FACE DLA Validator and RBI's registered-NBFC list. They open only when tapped; KarzNazar never sends the message to them. |
 | **Loan cost analyser** | Reads the amounts a message states and shows: loan shown, charges cut, money actually received, amount to repay, days, extra paid, % of what you receive, and a *simple yearly rate (clearly labelled not APR)*. Example: ₹10,000 shown, ₹2,000 cut, ₹10,000 back in 7 days → ₹2,000 extra = 25% in 7 days. Never invents missing numbers, ignores phone numbers, and says a costly loan is **not** proof of fraud. |
@@ -76,7 +78,7 @@ python -m http.server 5173      # or: npm run serve
 ## Tests and evaluation
 
 ```bash
-npm test          # 31 unit tests + evaluation on both test sets
+npm test          # 33 unit tests + evaluation on both test sets
 python -I scripts/train_model.py   # regenerate training corpus + model + parity reference
 ```
 

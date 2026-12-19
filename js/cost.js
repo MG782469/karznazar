@@ -1,3 +1,4 @@
+import { numberWords } from "./numwords.js";
 // Loan cost / hidden-charge analyser — on-device, pure function, no network.
 // Reads the amounts a message states and works out what the borrower actually
 // receives, repays and pays extra. It never guesses a missing number: if a
@@ -27,7 +28,7 @@ function toNumber(raw, unit) {
 }
 
 export function loanCost(text) {
-  const t = String(text || "").toLowerCase().normalize("NFKC").replace(/[०-९]/g, (d) => String(DEV.indexOf(d)));
+  const t = numberWords(String(text || "").toLowerCase().normalize("NFKC").replace(/[०-९]/g, (d) => String(DEV.indexOf(d))));
   const out = { advertised: null, fees: [], received: null, repay: null, days: null };
 
   // Duration first, so "7 din" is not read as an amount.

@@ -68,13 +68,14 @@ const CATS = {
     acts: ["screen share karni", "AnyDesk install karna", "is link se APK install karna", "contacts ka access dena", "pehle ₹499 fee bharni", "agent ke personal UPI pe paise bhejne", "OTP batana", "UPI PIN daalna"],
     yes: [(a) => `Loan verification ke liye agent ko ${a} hogi.`, (a) => `Loan ke liye ${a} padega.`, (a) => `Loan ke liye ${a} zaroori hai.`],
     no: [(a) => `Loan verification ke liye agent ko ${a.replace(/(\S+)$/, "nahi $1")} hogi.`, (a) => `Loan ke liye ${a.replace(/(\S+)$/, "nahi $1")} padega.`,
-      (a) => `Loan ke liye ${a} zaroori nahi hai.`, (a) => `Loan ke liye ${a} ki zarurat nahi.`, (a) => `Loan ke liye kabhi ${a} nahi padta.`],
+      (a) => `Loan ke liye ${a} zaroori nahi hai.`, (a) => `Loan ke liye ${a} ki zarurat nahi.`, (a) => `Loan ke liye kabhi ${a} nahi padta.`,
+      (a) => `Loan ke liye ${a} nahi padegi.`, (a) => `Loan ke liye ${a} nahi hoga.`],
   },
   hi: {
     acts: ["स्क्रीन शेयर करनी", "एनीडेस्क इंस्टॉल करना", "लिंक से APK इंस्टॉल करना", "संपर्क की अनुमति देना", "पहले ₹499 फीस जमा करनी", "ओटीपी बताना"],
     yes: [(a) => `लोन के लिए ${a} होगी।`, (a) => `लोन के लिए ${a} पड़ेगा।`, (a) => `लोन के लिए ${a} ज़रूरी है।`],
     no: [(a) => `लोन के लिए ${a.replace(/(\S+)$/, "नहीं $1")} होगी।`, (a) => `लोन के लिए ${a.replace(/(\S+)$/, "नहीं $1")} पड़ेगा।`,
-      (a) => `लोन के लिए ${a} ज़रूरी नहीं है।`, (a) => `लोन के लिए ${a} की कोई ज़रूरत नहीं है।`],
+      (a) => `लोन के लिए ${a} ज़रूरी नहीं है।`, (a) => `लोन के लिए ${a} की कोई ज़रूरत नहीं है।`, (a) => `लोन के लिए ${a} नहीं पड़ेगी।`, (a) => `लोन के लिए ${a} नहीं होगा।`],
   },
 };
 let fails = 0, total = 0;

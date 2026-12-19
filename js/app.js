@@ -290,6 +290,7 @@ function render(r) {
   if (["HIGH", "CAUTION"].includes(r.verdict)) {
     box.push(h("button", { type: "button", class: "btn family", onclick: () => shareWithFamily(r) }, "👪 " + M.share));
   }
+  if (r.safetyMessageWithDangerousLink) box.push(h("p", { class: "note safety-link" }, "ℹ️ " + M.safetyLink));
   box.push(h("p", { id: "voiceMsg", class: "voice-msg", role: "status" }));
   if (!r.reasons) { $("#result").replaceChildren(...box); return; }
 

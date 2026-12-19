@@ -13,7 +13,7 @@ const model = existsSync(new URL("data/model.json", root)) ? loadModel(JSON.pars
 const verbose = process.argv.includes("--verbose");
 const f = (x) => (x == null ? "n/a" : (x * 100).toFixed(1) + "%");
 
-const SETS = ["test-messages.csv", "heldout-messages.csv", "context-pairs.csv", "context-pairs-blind.csv", "language-triplets.csv", "blind-2.csv", "fresh-3.csv"];
+const SETS = ["test-messages.csv", "heldout-messages.csv", "context-pairs.csv", "context-pairs-blind.csv", "language-triplets.csv", "blind-2.csv", "fresh-3.csv", "blind-4.csv"];
 console.log("\n=== Keyword baseline vs KarzNazar (actionable = High risk or Needs checking)");
 for (const set of SETS) {
   const rows = parseCsv(read("data/" + set));

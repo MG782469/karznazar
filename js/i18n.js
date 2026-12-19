@@ -194,6 +194,7 @@ export const UI2 = {
     share: "Ask family before acting", shareDone: "Copied — paste it to a family member on WhatsApp.",
     shareHead: "I checked a loan message with KarzNazar", shareVerdict: "Result", shareWhy: "Why",
     shareFoot: "(The message itself was not shared.) Can we talk before I do anything?",
+    safetyLink: "The words read like a safety reminder, but the message contains a dangerous link (for example an APK file). Do not open or install it.",
   },
   hi: {
     convTitle: "बातचीत में क्या बदला", convGrow: "इस बातचीत में चेतावनी के संकेत बढ़ते गए। सिर्फ आखिरी मैसेज नहीं, पूरी बातचीत देखें।", convMsg: "मैसेज", convNone: "कोई नया चेतावनी संकेत नहीं", convNew: "नया:",
@@ -204,6 +205,7 @@ export const UI2 = {
     share: "कुछ करने से पहले घरवालों से पूछें", shareDone: "कॉपी हो गया — व्हाट्सऐप पर घर के किसी सदस्य को भेजें।",
     shareHead: "मैंने KarzNazar से एक लोन मैसेज जांचा", shareVerdict: "नतीजा", shareWhy: "कारण",
     shareFoot: "(असली मैसेज शेयर नहीं किया गया।) कुछ करने से पहले बात कर सकते हैं?",
+    safetyLink: "शब्द सुरक्षा सलाह जैसे लगते हैं, लेकिन मैसेज में एक खतरनाक लिंक है (जैसे APK फ़ाइल)। इसे न खोलें, न इंस्टॉल करें।",
   },
   hinglish: {
     convTitle: "Baatcheet mein kya badla", convGrow: "Is baatcheet mein warning signs badhte gaye. Sirf aakhri message nahi, poori baatcheet dekho.", convMsg: "Message", convNone: "koi naya warning sign nahi", convNew: "Naya:",
@@ -214,6 +216,7 @@ export const UI2 = {
     share: "Kuch karne se pehle ghar walon se poochho", shareDone: "Copy ho gaya — WhatsApp pe ghar ke kisi bade ko bhej do.",
     shareHead: "Maine KarzNazar se ek loan message check kiya", shareVerdict: "Result", shareWhy: "Kyun",
     shareFoot: "(Asli message share nahi kiya.) Kuch karne se pehle baat kar sakte hain?",
+    safetyLink: "Shabd safety reminder jaise lagte hain, lekin message mein ek khatarnak link hai (jaise APK file). Ise mat kholo, install mat karo.",
   },
 };
 

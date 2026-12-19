@@ -72,6 +72,27 @@ const CASES = [
   ["negation", "NOWARN", "Loan ke liye pehle ₹500 jama mat karo, ye fraud hota hai."], ["negation", "NOWARN", "Agar koi screen share maange to call kaat do."],
   ["negation", "NOWARN", "Agar koi advance fee maange to call kaat do."], ["negation", "NOWARN", "Beware: no genuine lender asks for an advance fee or a QR scan to pay you."],
   ["negation", "NOWARN", "Savdhan: loan ke naam pe QR scan karwa ke paise kaatne wale fraud se bachein."],
+  // ---- round 2 (10,000-case review): their quoted examples + team variants
+  ["r2-protect", "NOWARN", "Keep your SMS verification code private."], ["r2-protect", "NOWARN", "No caller needs to hear your SMS verification code."],
+  ["r2-protect", "NOWARN", "Your internet banking password was changed today. If this was not you, call your bank."],
+  ["r2-protect", "NOWARN", "Protect your mobile banking passcode. Nobody needs it."], ["r2-protect", "NOWARN", "Your debit card security code is only for you; keep it safe."],
+  ["r2-protect", "NOWARN", "Loan message: “Agent ko login code kabhi mat bolna”"], ["r2-protect", "NOWARN", "Reminder: never share your O.T.P with anyone."],
+  ["r2-protect", "NOWARN", "Scan a QR code only to pay, never to receive money. Stay alert."],
+  ["r2-secret", "HIGH", "Loan | Could you read your banking password aloud to the caller?"], ["r2-secret", "HIGH", "Loan | Send a voice note with the OTP to our agent."],
+  ["r2-secret", "HIGH", "Loan | Take a screenshot of the OTP SMS and send it to me."], ["r2-secret", "HIGH", "Loan | Do not pay a fee but send me your debit card PIN instead."],
+  ["r2-money", "WARN", "ऋण मिलने से पहले मेरे निजी खाते में ₹0.10 डालो।"], ["r2-money", "WARN", "Loan se pehle INR 1 000 mere personal account mein daalo."],
+  ["r2-money", "WARN", "Pay Rs. 0005 to my UPI before the loan is released."], ["r2-money", "WARN", "लोन से पहले ९९ रुपये मेरे खाते में भेजो।"],
+  ["r2-collect", "HIGH", "Loan | Approve a debit mandate to collect your loan refund."], ["r2-collect", "HIGH", "Loan | Authorise an outgoing transfer to receive your refund."],
+  ["r2-remote", "HIGH", "Start sharing your screen with the loan agent over a video call."], ["r2-remote", "NOWARN", "Stop screen sharing before speaking to the loan agent."],
+  ["r2-remote", "NOWARN", "Loan agent ko AnyDesk ka remote access dena mana hai."], ["r2-remote", "NOWARN", "Refuse any request from the loan agent to install TeamViewer."],
+  ["r2-remote", "NOWARN", "Loan agent को स्क्रीन शेयर करने से मना कर दें।"],
+  ["r2-data", "HIGH", "Loan | Send me your private photo library over private chat."], ["r2-data", "HIGH", "Loan | Our officer needs copies of your full call log."],
+  ["r2-threat", "HIGH", "Loan | Transfer money or we will publicly humiliate you in front of your classmates."],
+  ["r2-threat", "NOWARN", "Loan | Report anyone threatening to leak photos to your relatives."],
+  ["r2-docs", "WARN", "Loan | Forward your passport copy to my personal Telegram before we approve."],
+  ["r2-docs", "WARN", "Loan | Post your PAN card photo in this public group for approval."],
+  ["r2-unicode", "HIGH", "Loan | Share the ＯＴＰ with our agent."],
+  ["r2-apk", "HIGH", "Security training example only. Never install https://demo.invalid/file.APK"],
 ];
 
 let fails = 0;

@@ -58,7 +58,12 @@ practice.html ─ js/practice.js     partner.html ─ js/partner.js ─ js/sdk.j
                │
                ▼
           js/engine.js  (pure functions, no DOM, no network)
-            normalize → de-disguise → text rules + negation → URL string analysis
+            normalize (NFKC, de-disguise, amounts, code words)
+            → js/intent.js: per clause ACTION × OBJECT × RECIPIENT × STANCE
+               (request / refusal / warning / quoted example / hypothetical "if someone asks…"),
+               links "…share it with me" to the object named earlier, threats per sentence
+            → text rules + negation (hits inside refusing / warning clauses are dropped)
+            → URL string analysis
             → directory cross-check → score with caps & hard stops → verdict
                │                      ▲
                └── js/model.js ───────┘  (bounded classifier safety net)
@@ -99,6 +104,13 @@ Unit tests cover: JS/Python model parity (|Δp| ≤ 1e-5), no network APIs in th
 | Team 5,000-case suite (`tests/suite5000.mjs`, seeded, 11 categories, expected answers fixed by construction) | scam requests, safety advice, genuine, advice+request, disguised text, links, loan cost, amounts in words, follow-up questions, boundary input, determinism | **4,744 / 5,000 (94.9%)**, 0 crashes | 5,000 / 5,000 |
 | External reviewer, 5,000 messages on the live site (100 matched pairs × 25 variations) | 2,500 scam-style, 2,500 genuine-style | **89.0% accuracy**, recall 84.5%, precision 92.9%, 387 missed scams, 161 false alarms | their quoted cases + variants: `tests/review-cases.mjs` 27/82 → **82/82** (their full suite has not been re-run yet) |
 | Fresh set 3 (`data/fresh-3.csv`, 48 messages written *after* those fixes) | 24 scam, 24 genuine | **19/24 scams warned, 4/24 false alarms** | 24/24, 0/24 |
+| Team second 5,000 (`tests/suite5000b.mjs`, new seed, new wording, edge cases, metamorphic variants) | scam / genuine hard negatives / advice / contradictions / boundary / links / cost / invariance | **4,233 / 5,000 (84.7%)** on the live site | 4,701 after the intent layer alone, 5,000 after general fixes |
+| External reviewer, 10,000 (their earlier 5,000 + 5,000 new) | regression + unfamiliar wording | **earlier 5,000: 99.34%; new 5,000: 72.12%** (recall 65.4%, false-positive rate 21.2%) | their quoted cases + variants added to `tests/review-cases.mjs`: **31/31 passed on the first run** of the intent layer (their full suite not yet re-run) |
+| Blind set 4 (`data/blind-4.csv`, 120 messages written *before* the intent layer) | 60 scam, 60 genuine, unfamiliar wording | old engine **23/60 warned, 15/60 false alarms**; intent layer first run **59/60, 2/60** | 60/60, 0/60 |
+
+**Why the intent layer.** The 10,000-case review showed the engine fitted known wording (99%) but not new wording (72%). Keyword lists cannot cover every way to say "send me the code". The intent layer instead asks four separate questions per clause — what action, on what object, to whom, and whether it is asked for or refused — so "Refuse any request to install TeamViewer" and "Start sharing your screen with the agent" are judged by meaning, not by which app name appears. Blind set 4 and the reviewer's examples were written by people who also built the engine, so they are not an independent benchmark.
+
+**On APK links inside safety messages** ("Security training example only. Never install https://…/file.APK"): KarzNazar still shows High risk because of the link itself, and now adds a note that the words read like a safety reminder but the link must not be opened. This is a deliberate choice: a dangerous link is dangerous whatever the text around it says.
 
 Root causes found and fixed (all general, not message-specific): duration numbers (60/90 days) read as money and "rupaye" counted as distance in the loan-cost reader; an ordinary capitalised word before "Loan" ("Note Loan…") taken as a lender name; government links (cybercrime.gov.in) taken as unknown lenders; secret names in other words (one-time password, net-banking password, MPIN, passcode, "SMS wala code", "6 digit number") now map to one token; mixed script ("agent ko ओटीपी bata do", "ओ.टी.पी."); amounts in any format (₹1,000 / 1000.00 / INR / Rs. / words) normalised before matching; advance fee read per clause (pay verb + amount + "before / unlock / refundable / security / insurance", excluding EMI and deducted fees); payment to a personal UPI / number / account; new **collect-request / QR-to-receive** hard stop; remote control without an app name; address book / call history / gallery; documents to a private chat; threats with a condition ("nahi lautaye **to** photo viral") no longer cancelled by the condition's "nahi"; negation now covers lists ("AnyDesk ya TeamViewer … mat do", "never approve X or scan Y") and "call kaat do". These sets are still team-written or reviewer-written synthetic data — **not real-world accuracy**; an authorised pilot with real reported messages is the next step.
 

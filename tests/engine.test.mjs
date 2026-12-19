@@ -95,7 +95,10 @@ test("ML safety net catches a paraphrase no rule matches", () => {
   // With an amount ("Pehle 2000 ka GST charge…") the clause-level fee rule now
   // catches it on its own; without one, only the ML net does.
   assert.equal(v("Loan chahiye? Pehle 2000 ka GST charge bharna padega phir amount aayega.").verdict, "HIGH");
-  const msg = "Loan chahiye? Pehle GST charge bharna padega phir amount aayega.";
+  // …and the intent layer now also reads "charge bharna padega, phir amount aayega"
+  // as pay-first; a vaguer wording is left to the classifier alone.
+  assert.equal(v("Loan chahiye? Pehle GST charge bharna padega phir amount aayega.").verdict, "HIGH");
+  const msg = "Loan chahiye? Insurance charge lagega.";
   assert.equal(v(msg, { useModel: false }).verdict, "FEW_SIGNS");
   const r = v(msg);
   assert.equal(r.verdict, "CAUTION");

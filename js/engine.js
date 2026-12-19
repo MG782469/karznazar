@@ -1,4 +1,5 @@
 import { numberWords } from "./numwords.js";
+import { intentAnalyze } from "./intent.js";
 // KarzNazar detection engine — runs entirely on-device.
 // Pure functions, no DOM, no network. Shared by the browser app and Node tests.
 // Safety contract: this module never fetches, resolves, expands or opens any URL.
@@ -10,9 +11,16 @@ const LETTER = "\\p{L}\\p{M}\\p{N}";
 const DEMO_PREFIX = /^\s*(demo|डेमो)\s*[:：-]\s*/iu;
 
 // ---------------------------------------------------------------- normalize
+// "L o a n   k e   l i y e   O T P" — letters spaced out, words by 2+ spaces.
+function unspace(s) {
+  if (!/(?:^|\s)(?:\S ){3,}\S(?:\s|$)/u.test(s) || !/\S {2,}\S/u.test(s)) return s;
+  return s.split(/( {2,})/).map((chunk) => /^(?:\S )+\S$/u.test(chunk) ? chunk.replace(/ /g, "") : chunk).join("");
+}
 export function normalizeText(text) {
-  return String(text || "")
+  return unspace(String(text || ""))
+    .normalize("NFKC") // full-width "ＯＴＰ", ligatures, superscripts → plain letters
     .normalize("NFC")
+    .replace(/(?<=^|[\s(])[*_~`]+(?=[\p{L}\p{N}])|(?<=[\p{L}\p{N}.!?])[*_~`]+(?=$|[\s.,;:!?)])/gu, " ") // *bold* _italic_ ~strike~
     .replace(DEMO_PREFIX, "")
     .replace(/[\u200B-\u200D\uFEFF]/g, "") // zero-width chars used to dodge filters
     .toLowerCase()
@@ -32,6 +40,7 @@ export function deobfuscate(norm) {
     .replace(/[०-९]/g, (d) => String("०१२३४५६७८९".indexOf(d)))
     .replace(/[аеорсхуiкнтм]/g, (c) => CYRILLIC[c] || c)
     // single Latin letters split by ONE consistent separator: o.t.p / o t p / a-p-k / u*p*i
+    .replace(/(?<![\p{L}\p{N}])[a-z](?:[^\p{L}\p{N}\s]{1,3}[a-z]){2,}(?![\p{L}\p{N}])/gu, (m) => resplit(m.replace(/[^\p{L}]/gu, "")))
     .replace(/(?<![\p{L}\p{N}])[a-z]([ .\-_*·•|])[a-z](?:\1[a-z])+(?![\p{L}\p{N}])/gu, (m) => resplit(m.replace(/[ .\-_*·•|]/g, "")))
     // same trick in Devanagari for ओटीपी / पिन
     .replace(/ओ[\s.\-]*टी[\s.\-]*पी\.?(?=\s+[\p{L}])/gu, "ओटीपी").replace(/ओ[\s.\-]*टी[\s.\-]*पी/g, "ओटीपी").replace(/पि[\s.\-]+न/g, "पिन");
@@ -325,7 +334,7 @@ function isNegated(text, matchIndex, matchText, depth = 0) {
   return POST_NEG.test(end < 0 ? after : after.slice(0, end));
 }
 
-export function matchTextRules(norm, rules) {
+export function matchTextRules(norm, rules, isProtected = null) {
   const hits = new Map(); // id -> {span}
   const negated = new Map();
   for (const c of compileRules(rules)) {
@@ -336,7 +345,9 @@ export function matchTextRules(norm, rules) {
     let m;
     while ((m = c.g.exec(norm))) {
       if (!m[0]) { c.g.lastIndex++; continue; }
-      if (isNegated(norm, m.index, m[0])) {
+      // Negated, or inside a clause the intent layer reads as refusing / warning /
+      // describing ("Refuse any request to install TeamViewer").
+      if (isNegated(norm, m.index, m[0]) || (isProtected && isProtected(m.index, m.index + m[0].length))) {
         if (!negated.has(c.id)) negated.set(c.id, m[0]);
         continue;
       }
@@ -598,7 +609,8 @@ export function analyze(text, ctx, opts = {}) {
   // Amounts in words ("paanch sau rupaye") are read as digits before matching.
   const plainView = codeWords(canonAmounts(numberWords(norm)));
   const clean = opts.deobfuscate === false ? plainView : codeWords(canonAmounts(numberWords(deobfuscate(norm))));
-  const { hits, negated } = matchTextRules(clean, rules);
+  const intent = intentAnalyze(clean);
+  const { hits, negated } = matchTextRules(clean, rules, intent.isProtected);
   // Words that only match after undoing disguises → the disguise is itself a warning.
   let disguised = [];
   if (clean !== plainView) {
@@ -615,6 +627,10 @@ export function analyze(text, ctx, opts = {}) {
 
   const evidence = new Map();
   for (const [id, h] of hits) evidence.set(id, { id, kind: "text", span: h.span, weight: weights[id], disguised: disguised.includes(id) });
+  // Clause-level intent: action × object × recipient, read with its stance.
+  for (const [id, span] of intent.requests) {
+    if (!evidence.has(id) && weights[id] != null) evidence.set(id, { id, kind: "text", span, weight: weights[id], via: "intent" });
+  }
   // Answers to follow-up questions ("Was money asked before the loan?" → yes).
   // The user's own yes/no is evidence, never a guess by the engine.
   for (const id of opts.answers || []) {
@@ -666,7 +682,7 @@ export function analyze(text, ctx, opts = {}) {
   if (verdict === "FEW_SIGNS" && (dir.status === "NOT_FOUND" || dir.status === "MISMATCH")) verdict = "CAUTION";
   // Safety net: no rule fired but the classifier finds the wording close to
   // scam-style training examples → "needs checking". ML alone never makes HIGH.
-  if (verdict === "FEW_SIGNS" && evidence.size === 0 && negated.size === 0 && !SAFETY_ADVICE.test(clean) && ml && ml.p >= ML_NET) {
+  if (verdict === "FEW_SIGNS" && evidence.size === 0 && negated.size === 0 && !intent.protectedRanges.length && !SAFETY_ADVICE.test(clean) && ml && ml.p >= ML_NET) {
     verdict = "CAUTION";
     evidence.set("ML_PATTERN", { id: "ML_PATTERN", kind: "model", span: `p=${ml.p.toFixed(2)}`, weight: 0 });
   }
@@ -688,6 +704,9 @@ export function analyze(text, ctx, opts = {}) {
     verdict, score, ruleScore, ml, hardStops, reasons, urls, directory: dir, claims,
     safeAdvice: [...negated.entries()].map(([id, span]) => ({ id, span })),
     loanContext, ms: t1 - t0,
+    // The words read as a warning / refusal, yet a dangerous link is inside:
+    // the UI says both ("looks like a safety reminder, but do not open this link").
+    safetyMessageWithDangerousLink: intent.protectiveOnly && urls.some((u) => u.flags.some((f) => ["APK_URL", "IP_HOST", "USERINFO", "CONFUSABLE", "BRAND_SUBDOMAIN"].includes(f))),
   };
 }
 

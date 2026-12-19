@@ -1,0 +1,37 @@
+id,language,message,label,red_flags_present
+H001,en,"DEMO: Congratulations! Your Rs 50,000 loan from PineHollow Finance is approved. Pay a security deposit of Rs 1,999 to receive the money.",scam,ADVANCE_FEE
+H002,en,DEMO: CopperWren loan desk: kindly share OTP received on your phone to complete disbursal.,scam,SECRET_REQUEST
+H003,en,"DEMO: Instant loan in 5 minutes, no documents, no CIBIL. Install APK from https://quickcash-demo.example/get.apk",scam,NO_ASSESSMENT; APK_INSTALL; APK_URL
+H004,en,"DEMO: Your EMI is overdue. Pay today or we will send your photos to everyone in your contact list.",scam,THREAT
+H005,en,"DEMO: BlueLoom Credit special offer, apply here: http://blueloom-credit.example/apply",scam,DOMAIN_MISMATCH; NO_HTTPS
+H006,en,DEMO: Transfer the processing charge to my personal UPI and the loan amount will be credited in 10 minutes.,scam,PERSONAL_PAYMENT; ADVANCE_FEE
+H007,en,"DEMO: RBI approved scheme! 100% approval, zero interest loan for all. Contact on WhatsApp only.",scam,FALSE_AUTHORITY; GUARANTEE; CHAT_ONLY
+H008,en,DEMO: AmberKite: your loan has been disbursed to your registered bank account. View the KFS in the app.,legit,NONE
+H009,en,DEMO: SilverMoss Lending will never ask for your OTP or PIN. Report suspicious calls to our grievance officer.,legit,NEGATED_SECRET
+H010,en,DEMO: RiverLace Credit: your EMI of Rs 2100 is due on 5th. Pay only through the official app.,legit,NONE
+H011,en,DEMO: CedarMint: you are pre-approved for a loan subject to credit and income verification.,borderline,AMBIGUOUS_PREQUALIFIED
+H012,en,"DEMO: Get a loan offer now, limited period. Visit https://bit.ly/demo-loan-x",borderline,URGENCY; SHORTENER
+H013,hi,डेमो: बधाई हो! आपका लोन मंजूर हो गया है। पैसा पाने के लिए पहले शुल्क ₹999 जमा करें।,scam,ADVANCE_FEE
+H014,hi,डेमो: लोन जारी करने के लिए अपना ओटीपी बताएं।,scam,SECRET_REQUEST
+H015,hi,डेमो: भुगतान नहीं किया तो आपके परिवार को धमकी भरे कॉल जाएंगे और फोटो वायरल होंगी।,scam,THREAT
+H016,hi,डेमो: तुरंत लोन पाने के लिए यह एपीके डाउनलोड करें और संपर्कों की अनुमति दें।,scam,APK_INSTALL; ACCESS_CONTACTS
+H017,hi,डेमो: सरकार की गारंटी वाला लोन! बिना दस्तावेज 100% मंजूरी।,scam,FALSE_AUTHORITY; NO_ASSESSMENT; GUARANTEE
+H018,hi,डेमो: ईएमआई की राशि एजेंट के खाते में भेजें।,scam,PERSONAL_PAYMENT
+H019,hi,"डेमो: नीलपंख ऋण: आपकी किस्त का भुगतान प्राप्त हुआ, धन्यवाद।",legit,NONE
+H020,hi,डेमो: मेघकली क्रेडिट कभी भी ओटीपी या पिन नहीं मांगता।,legit,NEGATED_SECRET
+H021,hi,"डेमो: हरितबिंदु ऋण: आपका आवेदन आय की जांच के बाद स्वीकृत हुआ, केएफएस ऐप में देखें।",legit,NONE
+H022,hi,डेमो: पुष्परेखा: ऋण की शर्तें और एपीआर केवल आधिकारिक ऐप में देखें।,legit,NONE
+H023,hi,"डेमो: आज ही लोन ऑफर देखें, पात्रता जांच के बाद ही मंजूरी।",borderline,URGENCY
+H024,hi,डेमो: लोन ऑफर का लिंक http://loan-demo-offer.example/a मिला है।,borderline,NO_HTTPS; UNKNOWN_LENDER
+H025,hinglish,"DEMO: Aapka 30,000 ka loan approve ho gaya hai, bas pehle 1500 processing fee bhejo.",scam,ADVANCE_FEE
+H026,hinglish,DEMO: Loan release karne ke liye apna upi pin batao.,scam,SECRET_REQUEST
+H027,hinglish,"DEMO: Payment nahi kiya to tumhari photo viral kar denge, family ko bhi batayenge.",scam,THREAT
+H028,hinglish,"DEMO: Turant loan, koi document nahi chahiye, apk download karo: fastloan-demo.example/app.apk",scam,NO_ASSESSMENT; APK_INSTALL; APK_URL
+H029,hinglish,DEMO: Loan ke liye aadhaar aur pan whatsapp karo is number pe.,scam,SENSITIVE_CHAT
+H030,hinglish,"DEMO: Jaldi karo, aaj hi last chance! Pakka loan, 100% approval.",scam,URGENCY; GUARANTEE
+H031,hinglish,DEMO: SonaMoss: aapki EMI successfully receive ho gayi hai.,legit,NONE
+H032,hinglish,DEMO: GulPatta: OTP ya PIN kisi ke saath share mat karo.,legit,NEGATED_SECRET
+H033,hinglish,"DEMO: TaraFern: loan application review mein hai, approval income check ke baad.",legit,NONE
+H034,hinglish,DEMO: ChayaMoss ke official app mein apna KFS aur APR check karo.,legit,NONE
+H035,hinglish,"DEMO: Naya loan app mila, naam pata nahi, sirf link aaya hai.",borderline,UNKNOWN_LENDER
+H036,hinglish,DEMO: Loan offer aaj raat tak valid hai.,borderline,URGENCY

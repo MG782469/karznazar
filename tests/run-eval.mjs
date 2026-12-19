@@ -1,0 +1,31 @@
+// Usage: node tests/run-eval.mjs [--verbose]
+// Runs the same engine the browser uses on both synthetic test sets.
+import { readFileSync, existsSync } from "node:fs";
+import { parseCsv } from "../js/engine.js";
+import { evaluate } from "../js/metrics.js";
+import { loadModel } from "../js/model.js";
+
+const root = new URL("../", import.meta.url);
+const read = (p) => readFileSync(new URL(p, root), "utf8");
+const rules = JSON.parse(read("data/rules.json"));
+const directory = JSON.parse(read("data/directory.json"));
+const model = existsSync(new URL("data/model.json", root)) ? loadModel(JSON.parse(read("data/model.json"))) : null;
+const verbose = process.argv.includes("--verbose");
+const f = (x) => (x == null ? "n/a" : (x * 100).toFixed(1) + "%");
+
+for (const set of ["test-messages.csv", "heldout-messages.csv"]) {
+  const rows = parseCsv(read("data/" + set));
+  for (const useModel of model ? [false, true] : [false]) {
+    const ev = evaluate(rows, { rules, directory, model }, { useModel });
+    console.log(`\n=== ${set} | ${useModel ? "hybrid (rules + ML)" : "rules only"} | n=${rows.length}`);
+    console.log(`CM`, ev.cm, `precision ${f(ev.precision)} recall ${f(ev.recall)} F1 ${f(ev.f1)} FPR ${f(ev.fpr)} acc ${f(ev.accuracy)}`);
+    if (ev.mlOnly) console.log(`ML alone (p≥0.5)`, ev.mlOnly.cm, `precision ${f(ev.mlOnly.precision)} recall ${f(ev.mlOnly.recall)} acc ${f(ev.mlOnly.accuracy)}`);
+    console.log(`scam→HIGH ${ev.highOnScam}/${ev.scamCount}; borderline→CAUTION ${ev.ambiguous.caution}/${ev.ambiguous.total}; latency p50 ${ev.latency.p50?.toFixed(2)}ms p95 ${ev.latency.p95?.toFixed(2)}ms`);
+    const wrong = ev.results.filter((r) =>
+      (r.label === "scam" && !["HIGH", "CAUTION"].includes(r.verdict)) ||
+      (r.label === "legit" && ["HIGH", "CAUTION"].includes(r.verdict)));
+    for (const r of (verbose ? ev.results : wrong)) {
+      console.log(`  ${r.id} [${r.label}] → ${r.verdict} (${r.score}) ${r.reasons.join(",")} ${r.ml ? "p=" + r.ml.p.toFixed(2) : ""} | ${r.message.slice(0, 70)}`);
+    }
+  }
+}

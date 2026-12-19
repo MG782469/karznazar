@@ -1,0 +1,502 @@
+{
+  "schema_version": "1.0",
+  "mode": "synthetic_demo",
+  "disclaimer": "Illustrative uncalibrated rules, not financial or legal determination. Tamil/Telugu seeds require native-speaker review. No live URLs, credentials, or phone numbers in sample data.",
+  "thresholds": {
+    "high_risk_min": 7,
+    "review_min": 3,
+    "lower_risk_max": 2
+  },
+  "scoring": {
+    "per_rule_max_hits": 1,
+    "cap_correlated_group": "Use max across ADVANCE_FEE and PERSONAL_PAYMENT; max across APK_INSTALL and APK_URL; do not add synonymous phrases.",
+    "hard_stop": [
+      "SECRET_REQUEST",
+      "APK_INSTALL",
+      "APK_URL",
+      "ACCESS_CONTACTS",
+      "THREAT"
+    ],
+    "negation": "Suppress only education/negation clauses such as never share OTP; do not suppress a genuine demand elsewhere in same message.",
+    "unknown_lender": "Separate status; amber if a specific lender is claimed but no match; never a fraud finding.",
+    "ml": "Optional bounded adjustment: 0 to 2 points for high classifier score; never override hard stop. Calibrate threshold on separate dev set."
+  },
+  "text_rules": [
+    {
+      "id": "ADVANCE_FEE",
+      "weight": 5,
+      "severity": "high",
+      "description": "Fee demanded before loan release; especially separate/personal account",
+      "keywords": {
+        "en": [
+          "advance fee",
+          "pay before release",
+          "unlock fee",
+          "security deposit"
+        ],
+        "hi": [
+          "पहले शुल्क",
+          "अग्रिम शुल्क",
+          "राशि जारी करने से पहले",
+          "सुरक्षा जमा"
+        ],
+        "hinglish": [
+          "pehle fee",
+          "advance fees",
+          "loan unlock fee",
+          "paisa pehle"
+        ],
+        "ta_seed": [
+          "முன்பணம்",
+          "முன் கட்டணம்"
+        ],
+        "te_seed": [
+          "ముందస్తు రుసుము"
+        ]
+      },
+      "reason_en": "Do not pay an unsolicited release fee; confirm disclosed charges independently."
+    },
+    {
+      "id": "SECRET_REQUEST",
+      "weight": 8,
+      "severity": "high",
+      "description": "Request to disclose secret credentials (not a warning or legitimate in-app prompt)",
+      "keywords": {
+        "en": [
+          "send otp",
+          "share otp",
+          "tell us your pin",
+          "share upi pin",
+          "send password",
+          "send cvv"
+        ],
+        "hi": [
+          "ओटीपी बताएं",
+          "ओटीपी भेजें",
+          "पिन बताएं",
+          "पासवर्ड भेजें"
+        ],
+        "hinglish": [
+          "otp bhejo",
+          "otp batao",
+          "upi pin batao",
+          "pin share karo"
+        ],
+        "ta_seed": [
+          "ஓடிபி அனுப்புங்கள்"
+        ],
+        "te_seed": [
+          "ఓటీపీ పంపండి"
+        ]
+      },
+      "reason_en": "Never tell anyone an OTP, PIN or password."
+    },
+    {
+      "id": "SENSITIVE_CHAT",
+      "weight": 4,
+      "severity": "medium",
+      "description": "Identity documents or selfie solicited through unsolicited chat/link",
+      "keywords": {
+        "en": [
+          "send aadhaar",
+          "send pan",
+          "send selfie",
+          "upload id in chat"
+        ],
+        "hi": [
+          "आधार भेजें",
+          "पैन भेजें",
+          "सेल्फी भेजें"
+        ],
+        "hinglish": [
+          "aadhaar bhejo",
+          "pan bhejo",
+          "selfie bhejo",
+          "id whatsapp karo"
+        ],
+        "ta_seed": [
+          "ஆதார் அனுப்புங்கள்"
+        ],
+        "te_seed": [
+          "ఆధార్ పంపండి"
+        ]
+      },
+      "reason_en": "Use only a lender's independently verified KYC channel."
+    },
+    {
+      "id": "APK_INSTALL",
+      "weight": 7,
+      "severity": "high",
+      "description": "Unsolicited sideloaded app / APK",
+      "keywords": {
+        "en": [
+          "download apk",
+          "install apk",
+          "enable unknown sources"
+        ],
+        "hi": [
+          "एपीके डाउनलोड",
+          "एपीके इंस्टॉल",
+          "अज्ञात स्रोत"
+        ],
+        "hinglish": [
+          "apk install karo",
+          "apk download karo",
+          "unknown sources on"
+        ],
+        "ta_seed": [
+          "ஏபிகே நிறுவவும்"
+        ],
+        "te_seed": [
+          "ఏపీకే ఇన్‌స్టాల్"
+        ]
+      },
+      "reason_en": "Do not install an app sent in a message."
+    },
+    {
+      "id": "ACCESS_CONTACTS",
+      "weight": 7,
+      "severity": "high",
+      "description": "Solicitation for contact list, call logs, or broad media/files",
+      "keywords": {
+        "en": [
+          "allow contacts",
+          "access call logs",
+          "allow all photos",
+          "upload contact list"
+        ],
+        "hi": [
+          "संपर्कों की अनुमति",
+          "कॉल लॉग",
+          "सभी फोटो की अनुमति"
+        ],
+        "hinglish": [
+          "contacts allow",
+          "gallery access",
+          "call logs allow"
+        ],
+        "ta_seed": [
+          "தொடர்புகள் அனுமதி"
+        ],
+        "te_seed": [
+          "కాంటాక్ట్స్ అనుమతి"
+        ]
+      },
+      "reason_en": "Broad contacts/media permissions are a serious warning."
+    },
+    {
+      "id": "PERSONAL_PAYMENT",
+      "weight": 6,
+      "severity": "high",
+      "description": "Personal payment account / pay to agent rather than lender",
+      "keywords": {
+        "en": [
+          "personal upi",
+          "personal account",
+          "agent account",
+          "pay individual"
+        ],
+        "hi": [
+          "निजी यूपीआई",
+          "व्यक्तिगत खाते",
+          "एजेंट के खाते"
+        ],
+        "hinglish": [
+          "personal upi par",
+          "agent ke account",
+          "private account"
+        ],
+        "ta_seed": [
+          "தனிப்பட்ட கணக்கு"
+        ],
+        "te_seed": [
+          "వ్యక్తిగత ఖాతా"
+        ]
+      },
+      "reason_en": "Do not pay an agent's personal account."
+    },
+    {
+      "id": "THREAT",
+      "weight": 8,
+      "severity": "high",
+      "description": "Coercion or threatened improper disclosure",
+      "keywords": {
+        "en": [
+          "send your photos",
+          "tell your contacts",
+          "publicly shame",
+          "threaten your family"
+        ],
+        "hi": [
+          "फोटो वायरल",
+          "परिवार को धमकी",
+          "संपर्कों को बदनाम"
+        ],
+        "hinglish": [
+          "photo viral",
+          "family ko dhamki",
+          "contacts ko badnaam"
+        ],
+        "ta_seed": [
+          "படங்களை வெளியிட"
+        ],
+        "te_seed": [
+          "ఫోటోలు వైరల్"
+        ]
+      },
+      "reason_en": "Preserve evidence; seek help; do not engage with threats."
+    },
+    {
+      "id": "URGENCY",
+      "weight": 2,
+      "severity": "low",
+      "description": "Pressure/limited time; weak alone",
+      "keywords": {
+        "en": [
+          "act now",
+          "offer expires today",
+          "only today",
+          "last chance",
+          "immediately"
+        ],
+        "hi": [
+          "अभी करें",
+          "आज ही",
+          "अंतिम मौका",
+          "तुरंत"
+        ],
+        "hinglish": [
+          "abhi karo",
+          "aaj hi",
+          "last chance",
+          "jaldi karo"
+        ],
+        "ta_seed": [
+          "இன்றே",
+          "உடனே"
+        ],
+        "te_seed": [
+          "ఇప్పుడే",
+          "నేడే"
+        ]
+      },
+      "reason_en": "Pause and verify rather than acting under time pressure."
+    },
+    {
+      "id": "NO_ASSESSMENT",
+      "weight": 3,
+      "severity": "medium",
+      "description": "Claim of no income/identity/repayment assessment; no CIBIL alone weak",
+      "keywords": {
+        "en": [
+          "no cibil",
+          "no documents",
+          "no income check",
+          "no verification"
+        ],
+        "hi": [
+          "बिना सिबिल",
+          "बिना दस्तावेज",
+          "आय की जांच नहीं"
+        ],
+        "hinglish": [
+          "bina cibil",
+          "bina documents",
+          "koi checking nahi",
+          "no document"
+        ],
+        "ta_seed": [
+          "ஆவணம் தேவையில்லை"
+        ],
+        "te_seed": [
+          "పత్రాలు అవసరం లేదు"
+        ]
+      },
+      "reason_en": "Ask how the lender assesses affordability; don't assume no bureau score means fraud."
+    },
+    {
+      "id": "GUARANTEE",
+      "weight": 3,
+      "severity": "medium",
+      "description": "Unqualified approval or improbable offer; assess context",
+      "keywords": {
+        "en": [
+          "guaranteed approval",
+          "100% approval",
+          "zero interest",
+          "guaranteed loan"
+        ],
+        "hi": [
+          "पक्का लोन",
+          "100% मंजूरी",
+          "ब्याज शून्य"
+        ],
+        "hinglish": [
+          "pakka loan",
+          "100% approval",
+          "zero interest"
+        ],
+        "ta_seed": [
+          "உறுதி கடன்"
+        ],
+        "te_seed": [
+          "ఖచ్చితమైన రుణం"
+        ]
+      },
+      "reason_en": "Unconditional promises deserve independent verification."
+    },
+    {
+      "id": "CHAT_ONLY",
+      "weight": 2,
+      "severity": "low",
+      "description": "Chat-only channel claimed with no official route",
+      "keywords": {
+        "en": [
+          "whatsapp only",
+          "telegram only",
+          "no office",
+          "only on chat"
+        ],
+        "hi": [
+          "केवल व्हाट्सऐप",
+          "सिर्फ टेलीग्राम",
+          "केवल चैट"
+        ],
+        "hinglish": [
+          "sirf whatsapp",
+          "telegram only",
+          "bas chat"
+        ],
+        "ta_seed": [
+          "வாட்ஸ்அப் மட்டும்"
+        ],
+        "te_seed": [
+          "వాట్సాప్ మాత్రమే"
+        ]
+      },
+      "reason_en": "Confirm directly through a lender's known official channels."
+    },
+    {
+      "id": "FALSE_AUTHORITY",
+      "weight": 4,
+      "severity": "medium",
+      "description": "Claims of regulator/government approval or subsidy used as assurance",
+      "keywords": {
+        "en": [
+          "rbi approved",
+          "rbi guaranteed",
+          "government guaranteed"
+        ],
+        "hi": [
+          "आरबीआई से मंजूर",
+          "आरबीआई गारंटी",
+          "सरकार की गारंटी"
+        ],
+        "hinglish": [
+          "rbi approved",
+          "rbi ki guarantee",
+          "sarkari guarantee"
+        ],
+        "ta_seed": [
+          "ஆர்பிஐ அங்கீகாரம்"
+        ],
+        "te_seed": [
+          "ఆర్బీఐ ఆమోదం"
+        ]
+      },
+      "reason_en": "A regulator's name is not proof the message is genuine."
+    },
+    {
+      "id": "AUTO_LIMIT",
+      "weight": 3,
+      "severity": "medium",
+      "description": "Unsolicited automatic limit increase without request",
+      "keywords": {
+        "en": [
+          "automatic credit increase",
+          "limit increased without request"
+        ],
+        "hi": [
+          "बिना आवेदन सीमा बढ़ी",
+          "स्वतः क्रेडिट सीमा"
+        ],
+        "hinglish": [
+          "bina request limit badhi",
+          "automatic limit increase"
+        ],
+        "ta_seed": [
+          "தானியங்கி வரம்பு உயர்வு"
+        ],
+        "te_seed": [
+          "స్వయంచాలక పరిమితి పెంపు"
+        ]
+      },
+      "reason_en": "Confirm changes in the official account before accepting."
+    }
+  ],
+  "url_rules": [
+    {
+      "id": "APK_URL",
+      "weight": 7,
+      "description": "URL path ends in .apk after safe decoding"
+    },
+    {
+      "id": "USERINFO",
+      "weight": 5,
+      "description": "URL contains user-info before host; inspect parsed username/password, never show credentials"
+    },
+    {
+      "id": "IP_HOST",
+      "weight": 3,
+      "description": "Host is a raw IP; weak alone"
+    },
+    {
+      "id": "DOMAIN_MISMATCH",
+      "weight": 5,
+      "description": "Recognized claimed lender and registrable domain conflicts with known official association"
+    },
+    {
+      "id": "CONFUSABLE",
+      "weight": 4,
+      "description": "Near-match skeleton or suspicious mixed-script label; not every IDN is suspicious"
+    },
+    {
+      "id": "BRAND_SUBDOMAIN",
+      "weight": 4,
+      "description": "Trusted brand appears only in subdomain of unrelated registrable domain"
+    },
+    {
+      "id": "SHORTENER",
+      "weight": 2,
+      "description": "Known URL shortener; cannot inspect destination locally"
+    },
+    {
+      "id": "NO_HTTPS",
+      "weight": 2,
+      "description": "Explicit HTTP, do not equate HTTPS with safety"
+    },
+    {
+      "id": "ODD_HOST",
+      "weight": 1,
+      "description": "Unusually long / digit-heavy / hyphen-heavy label; weak"
+    },
+    {
+      "id": "ABUSE_TLD",
+      "weight": 1,
+      "description": "Dated, sourced TLD risk indicator, never verdict alone"
+    },
+    {
+      "id": "MALFORMED",
+      "weight": 2,
+      "description": "Cannot safely parse URL or unsupported scheme; do not navigate"
+    }
+  ],
+  "positive_context": [
+    "KFS with APR before agreement",
+    "direct repayment to lender account",
+    "no request to disclose OTP/PIN",
+    "independently verified app-name AND lender AND exact host/path",
+    "consent-based KYC in independently verified app"
+  ],
+  "positive_context_policy": "Never subtract from hard-stop or label safe. Missing KFS in an SMS alone is not a violation."
+}

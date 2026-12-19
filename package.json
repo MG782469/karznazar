@@ -1,0 +1,9 @@
+{
+  "name": "karznazar",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node tests/engine.test.mjs && node tests/run-eval.mjs",
+    "serve": "npx --yes serve -l 5173 ."
+  }
+}

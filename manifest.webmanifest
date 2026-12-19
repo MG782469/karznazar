@@ -1,0 +1,14 @@
+{
+  "name": "KarzNazar — Fake-loan message checker",
+  "short_name": "KarzNazar",
+  "description": "On-device fake-loan message and link checker in English, Hindi and Hinglish. Links are never opened.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f6f4ef",
+  "theme_color": "#0f2a3d",
+  "lang": "en-IN",
+  "icons": [
+    { "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}

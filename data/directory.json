@@ -1,0 +1,187 @@
+{
+  "mode": "FICTIONAL_DEMO_NOT_RBI_DATA",
+  "as_of": "2026-12-19",
+  "source": "Synthetic fixtures for FIN07 only; no real entity represented.",
+  "rows": [
+    {
+      "dla_name": "CedarMint",
+      "regulated_entity_fictional": "CedarMint Lending",
+      "owner": "Demo owner",
+      "official_host": "cedarmint.example",
+      "official_url": "https://cedarmint.example",
+      "platform": "web",
+      "association_status": "fictional_match"
+    },
+    {
+      "dla_name": "BlueLoom",
+      "regulated_entity_fictional": "BlueLoom Credit",
+      "owner": "Demo owner",
+      "official_host": "blueloom.example",
+      "official_url": "https://blueloom.example",
+      "platform": "web",
+      "association_status": "fictional_match"
+    },
+    {
+      "dla_name": "LotusPebble",
+      "regulated_entity_fictional": "LotusPebble Lending",
+      "owner": "Demo owner",
+      "official_host": "lotuspebble.example",
+      "official_url": "https://lotuspebble.example",
+      "platform": "web",
+      "association_status": "fictional_match"
+    },
+    {
+      "dla_name": "RiverLace",
+      "regulated_entity_fictional": "RiverLace Credit",
+      "owner": "Demo owner",
+      "official_host": "riverlace.example",
+      "official_url": "https://riverlace.example",
+      "platform": "web",
+      "association_status": "fictional_match"
+    },
+    {
+      "dla_name": "ValeSprout",
+      "regulated_entity_fictional": "ValeSprout Credit",
+      "owner": "Demo owner",
+      "official_host": "valesprout.example",
+      "official_url": "https://valesprout.example",
+      "platform": "web",
+      "association_status": "fictional_match"
+    },
+    {
+      "dla_name": "AmberKite",
+      "regulated_entity_fictional": "AmberKite Lending",
+      "owner": "Demo owner",
+      "official_host": "amberkite.example",
+      "official_url": "https://amberkite.example",
+      "platform": "web",
+      "association_status": "fictional_match"
+    },
+    {
+      "dla_name": "SilverMoss",
+      "regulated_entity_fictional": "SilverMoss Lending",
+      "owner": "Demo owner",
+      "official_host": "silvermoss.example",
+      "official_url": "https://silvermoss.example",
+      "platform": "web",
+      "association_status": "fictional_match"
+    },
+    {
+      "dla_name": "नीलपंख",
+      "regulated_entity_fictional": "नीलपंख ऋण",
+      "owner": "Demo owner",
+      "official_host": "neelpankh.example",
+      "official_url": "https://neelpankh.example",
+      "platform": "web",
+      "association_status": "fictional_match"
+    },
+    {
+      "dla_name": "मेघकली",
+      "regulated_entity_fictional": "मेघकली क्रेडिट",
+      "owner": "Demo owner",
+      "official_host": "meghkali.example",
+      "official_url": "https://meghkali.example",
+      "platform": "web",
+      "association_status": "fictional_match"
+    },
+    {
+      "dla_name": "नदीपत्ती",
+      "regulated_entity_fictional": "नदीपत्ती ऋण",
+      "owner": "Demo owner",
+      "official_host": "nadipatti.example",
+      "official_url": "https://nadipatti.example",
+      "platform": "web",
+      "association_status": "fictional_match"
+    },
+    {
+      "dla_name": "पुष्परेखा",
+      "regulated_entity_fictional": "पुष्परेखा ऋण",
+      "owner": "Demo owner",
+      "official_host": "pushprekha.example",
+      "official_url": "https://pushprekha.example",
+      "platform": "web",
+      "association_status": "fictional_match"
+    },
+    {
+      "dla_name": "स्वर्णपत्ती",
+      "regulated_entity_fictional": "स्वर्णपत्ती ऋण",
+      "owner": "Demo owner",
+      "official_host": "swarnpatti.example",
+      "official_url": "https://swarnpatti.example",
+      "platform": "web",
+      "association_status": "fictional_match"
+    },
+    {
+      "dla_name": "ताराबेल",
+      "regulated_entity_fictional": "ताराबेल ऋण",
+      "owner": "Demo owner",
+      "official_host": "tarabel.example",
+      "official_url": "https://tarabel.example",
+      "platform": "web",
+      "association_status": "fictional_match"
+    },
+    {
+      "dla_name": "हरितबिंदु",
+      "regulated_entity_fictional": "हरितबिंदु ऋण",
+      "owner": "Demo owner",
+      "official_host": "haritbindu.example",
+      "official_url": "https://haritbindu.example",
+      "platform": "web",
+      "association_status": "fictional_match"
+    },
+    {
+      "dla_name": "NeelKiran",
+      "regulated_entity_fictional": "NeelKiran Credit",
+      "owner": "Demo owner",
+      "official_host": "neelkiran.example",
+      "official_url": "https://neelkiran.example",
+      "platform": "web",
+      "association_status": "fictional_match"
+    },
+    {
+      "dla_name": "MeghLata",
+      "regulated_entity_fictional": "MeghLata Lending",
+      "owner": "Demo owner",
+      "official_host": "meghlata.example",
+      "official_url": "https://meghlata.example",
+      "platform": "web",
+      "association_status": "fictional_match"
+    },
+    {
+      "dla_name": "SonaMoss",
+      "regulated_entity_fictional": "SonaMoss Credit",
+      "owner": "Demo owner",
+      "official_host": "sonamoss.example",
+      "official_url": "https://sonamoss.example",
+      "platform": "web",
+      "association_status": "fictional_match"
+    },
+    {
+      "dla_name": "GulPatta",
+      "regulated_entity_fictional": "GulPatta Lending",
+      "owner": "Demo owner",
+      "official_host": "gulpatta.example",
+      "official_url": "https://gulpatta.example",
+      "platform": "web",
+      "association_status": "fictional_match"
+    },
+    {
+      "dla_name": "TaraFern",
+      "regulated_entity_fictional": "TaraFern Lending",
+      "owner": "Demo owner",
+      "official_host": "tarafern.example",
+      "official_url": "https://tarafern.example",
+      "platform": "web",
+      "association_status": "fictional_match"
+    },
+    {
+      "dla_name": "ChayaMoss",
+      "regulated_entity_fictional": "ChayaMoss Credit",
+      "owner": "Demo owner",
+      "official_host": "chayamoss.example",
+      "official_url": "https://chayamoss.example",
+      "platform": "web",
+      "association_status": "fictional_match"
+    }
+  ]
+}

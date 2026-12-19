@@ -1,0 +1,101 @@
+# KarzNazar: fake-loan message and link checker (on-device)
+
+**HACKDAY 2.0 by DECODEP · Problem ID: FIN07 (Regional-Language Fake-Loan Message and Link Checker, On-Device)**
+
+Paste a loan message (SMS, WhatsApp text or ad). KarzNazar tells you in **English, हिंदी or Hinglish** whether it shows warning signs, explains why in simple words, checks the link **without ever opening it**, compares the lender's name and website with a lender directory, and shows safe next steps. Everything runs on the phone or laptop. The message never leaves the device.
+
+> ⚠️ **Simulation.** All sample messages, lender names and domains are fictional (`*.example`). The lender directory is a demo fixture, **not RBI data**. This is not a lender, not financial or legal advice, and not affiliated with RBI.
+
+**Live demo:** _add deployed link_ · **Evaluation page:** `/eval.html`
+
+---
+
+## Why
+
+- MeitY had blocked **87 illegal lending apps** as of the Ministry of Finance statement of 21 Jul 2026 ([PIB](https://www.pib.gov.in/PressReleasePage.aspx?PRID=2287195&lang=1&reg=48)).
+- India recorded **65.89 lakh+ financial-fraud complaints** and **₹55,050 crore reported** in 2021–2025 across all financial cyberfraud, not only loans ([MHA via PIB](https://www.pib.gov.in/PressReleasePage.aspx?PRID=2287039&lang=1&reg=48)).
+- People who need money urgently get offers by SMS or WhatsApp, often in Hindi or Hinglish. Most checkers are English-first or send the message to a server.
+
+## What it does
+
+| Feature | How |
+|---|---|
+| **Warning signs, explained** | 13 weighted rules (advance fee, OTP/PIN request, APK install, contacts/gallery access, threats, agent's personal account, "RBI approved", "no CIBIL", guaranteed approval…). Phrase lists in English, Devanagari Hindi and Roman Hinglish, plus flexible word-window patterns. |
+| **Understands "never share OTP"** | Clause-local negation: safety advice is not counted as a warning, but a real demand later in the same message still is. Conditional threats ("nahi bhara **to** photo viral") are not mistaken for advice. |
+| **Link check without opening** | Pure string parsing: real registrable domain, brand-in-subdomain, look-alike spelling (`cedarrnint` vs `cedarmint`), `@` tricks, raw IPs, `.apk` files, short links, `http`. No fetch, no DNS, no preview. Links are shown as plain text, never as clickable links. |
+| **Name × link cross-check** | Lender names in the message are matched against a local directory (fictional demo fixture shaped like RBI's DLA directory). Results: *name + site match*, *name only*, *mismatch*, *not found*. "Not found" never means "fraud". A matching name never clears an unsafe request. |
+| **Small on-device classifier** | char n-gram TF-IDF + logistic regression (90 KB JSON), trained on a separate synthetic corpus. Acts as a **safety net**: if no rule fires but the wording resembles scam-style text (p ≥ 0.8), the verdict becomes *Needs checking*. It can never produce *High risk* on its own. |
+| **Three honest verdicts** | ▲ *High risk* · ? *Needs checking* · ◆ *Few warning signs (not a guarantee)*. Shape + colour + text, never a green "safe". |
+| **What to do next** | "I have not paid" / "I already paid" branches with fixed official routes: Sanchar Saathi (Chakshu), 1930, cybercrime.gov.in, RBI Sachet, RBI CMS. |
+| **Voice** | "Listen" reads the verdict and top reasons with the device's own voice (Hindi if installed; Hinglish falls back to an Indian-English voice). It never reads the pasted message. |
+| **Works offline** | PWA with a service worker that precaches only the app's own files. Tested: server stopped, page reloaded, message still checked. |
+
+## Architecture
+
+```
+index.html ─ js/app.js (UI; renders user text with textContent only)
+               │
+               ▼
+          js/engine.js  (pure functions, no DOM, no network)
+            normalize → text rules + negation → URL string analysis
+            → directory cross-check → score with caps & hard stops → verdict
+               │                      ▲
+               └── js/model.js ───────┘  (bounded classifier safety net)
+data/rules.json · data/directory.json · data/model.json   (static, same-origin)
+sw.js (offline cache of app files only) · CSP: default-src 'self', no inline code
+```
+
+No backend, no database, no login, no analytics, no third-party scripts or fonts.
+
+## Run locally
+
+```bash
+python -m http.server 5173      # or: npm run serve
+# open http://localhost:5173
+```
+
+## Tests and evaluation
+
+```bash
+npm test          # 21 unit tests + evaluation on both test sets
+python -I scripts/train_model.py   # regenerate training corpus + model + parity reference
+```
+
+Unit tests cover: JS/Python model parity (|Δp| ≤ 1e-5), no network APIs in the engine, negation and clause handling, Hindi `ने` vs `न`, APK hard stop even for a listed lender, brand-in-subdomain, look-alikes, `@` user-info, raw IP, `javascript:` links, short links, unknown lenders, out-of-scope text, empty/oversized input, the classifier safety net, and "classifier alone never gives High risk".
+
+**Results (measured, synthetic data only):**
+
+| Test set | Engine | Precision | Recall | False-positive rate | Scam → High risk | Borderline → Needs checking |
+|---|---|---|---|---|---|---|
+| Held-out (36, written before the engine was tuned) | Rules + classifier | 100% (19/19) | 100% (19/19) | 0% (0/11) | 12/19 | 2/6 |
+| Research fixture (60, used during development) | Rules + classifier | 100% (30/30) | 100% (30/30) | 0% (0/20) | 20/30 | 4/10 |
+| Classifier alone (p ≥ 0.5) | held-out / fixture | 100% / 100% | 84.2% / 60.0% | 0% / 0% | — | — |
+
+Steady-state analysis time is about **0.3 ms per message (p50)** on a laptop browser.
+
+**Please read these numbers honestly.** Every message is synthetic and was written by the same team that wrote the rules, so these scores are optimistic and are **not real-world accuracy**. On these sets the rules already catch every scam-style message, so the classifier adds no measured gain. It is kept only as a safety net for paraphrases that match no rule (see the unit test "ML safety net"). The `/eval.html` page recomputes every number live in the browser.
+
+## Data and privacy
+
+- Demo data only: `data/test-messages.csv` (research fixture, 60), `data/heldout-messages.csv` (36), `data/train-synthetic.csv` (template-generated training set, 237, with no overlap with the test sets). No real messages, numbers, UPI IDs or URLs.
+- `data/directory.json` is a **fictional** fixture. A production version would ship a dated, checksummed snapshot of RBI's *DLAs deployed by Regulated Entities* directory, subject to its terms. A listing is not an approval.
+- The pasted message is never stored, logged, uploaded or spoken aloud. `localStorage` holds only the chosen language.
+
+## Limitations
+
+- Rules and weights are design choices and have not been statistically calibrated. Tamil and Telugu keyword seeds exist but are not tested.
+- The URL check cannot see redirects, page content or domain age, because the problem statement says links must never be opened.
+- Sender ID / DLT header checks are not implemented, since a pasted text does not carry trustworthy sender metadata.
+- Not validated with real users or real scam messages.
+
+## Roadmap
+
+Real RBI directory snapshot with signed updates · Android share-sheet ("Share → KarzNazar") · on-device screenshot OCR · more Indian languages with native review · B2B on-device SDK for banks, NBFCs, UPI and telecom apps.
+
+## Originality
+
+Built from scratch during HACKDAY 2.0 (19–20 Dec 2026). The research brief, rule seeds and 60-message fixture were prepared for this hackathon; all code was written in this repository. No code copied from other projects.
+
+## Team
+
+_Add team name, members and roles._

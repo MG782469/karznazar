@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>KarzNazar — Evaluation on synthetic test sets</title>
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
+  <script type="module" src="js/eval.js"></script>
+</head>
+<body>
+  <header class="top">
+    <div class="wrap top-row">
+      <div class="brand">
+        <img src="icons/icon.svg" alt="" width="40" height="40">
+        <div><p class="name">KarzNazar <span class="id">FIN07</span></p><p class="tagline">Evaluation — measured live in this browser</p></div>
+      </div>
+      <a href="index.html" class="net back">← Back to checker</a>
+    </div>
+  </header>
+  <main class="wrap eval">
+    <h1>How well does the checker do on our synthetic test messages?</h1>
+    <p class="muted">Every number below is computed right now, on this device, by the same engine the checker uses. Nothing is precomputed.</p>
+    <div class="card notice">
+      <strong>Read this first.</strong>
+      <ul>
+        <li>All messages are <strong>synthetic</strong> and lender names are fictional. These are not real-world accuracy figures.</li>
+        <li><strong>Research fixture (60)</strong>: used while building the rules, so it is a development set.</li>
+        <li><strong>Held-out set (36)</strong>: written by the team before the engine was finished and not used to tune it. Same authors, so still optimistic.</li>
+        <li>"Warning" = verdict <em>High risk</em> or <em>Needs checking</em>. Borderline messages are reported separately, not as right/wrong.</li>
+        <li>The classifier was trained on a separate template corpus (<code>data/train-synthetic.csv</code>) with no overlap with either test set.</li>
+      </ul>
+    </div>
+    <div class="seg" role="group" aria-label="Test set" id="setSeg">
+      <button type="button" data-set="data/heldout-messages.csv" aria-pressed="true">Held-out set (36)</button>
+      <button type="button" data-set="data/test-messages.csv" aria-pressed="false">Research fixture (60)</button>
+    </div>
+    <div class="seg" role="group" aria-label="Engine" id="modeSeg">
+      <button type="button" data-mode="hybrid" aria-pressed="true">Rules + classifier</button>
+      <button type="button" data-mode="rules" aria-pressed="false">Rules only</button>
+    </div>
+    <div id="out"></div>
+  </main>
+  <footer class="wrap foot"><p>KarzNazar · HACKDAY 2.0 · FIN07 prototype. Synthetic data only.</p></footer>
+</body>
+</html>

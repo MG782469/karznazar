@@ -1,0 +1,81 @@
+import { parseCsv } from "./engine.js";
+import { loadModel } from "./model.js";
+import { evaluate, ACTIONABLE } from "./metrics.js";
+
+const $ = (s) => document.querySelector(s);
+function h(tag, attrs = {}, ...kids) {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) if (v != null) el.setAttribute(k, v);
+  for (const kid of kids.flat()) if (kid != null) el.append(kid instanceof Node ? kid : String(kid));
+  return el;
+}
+const pct = (x) => (x == null ? "n/a" : (x * 100).toFixed(1) + "%");
+
+let ctx, set = "data/heldout-messages.csv", mode = "hybrid";
+const cache = {};
+
+async function load() {
+  const [rules, directory, model] = await Promise.all(
+    ["data/rules.json", "data/directory.json", "data/model.json"].map((p) => fetch(p).then((r) => r.json())));
+  ctx = { rules, directory, model: loadModel(model) };
+  for (const seg of ["#setSeg", "#modeSeg"]) {
+    $(seg).addEventListener("click", (e) => {
+      const b = e.target.closest("button"); if (!b) return;
+      $(seg).querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+      if (b.dataset.set) set = b.dataset.set; else mode = b.dataset.mode;
+      run();
+    });
+  }
+  run();
+}
+
+function kpi(k, val, d) { return h("div", { class: "kpi" }, h("p", { class: "k" }, k), h("p", { class: "val" }, val), h("p", { class: "d" }, d)); }
+
+async function run() {
+  cache[set] ??= parseCsv(await fetch(set).then((r) => r.text()));
+  const rows = cache[set];
+  const ev = evaluate(rows, ctx, { useModel: mode === "hybrid" });
+  const other = evaluate(rows, ctx, { useModel: mode !== "hybrid" });
+  const { cm } = ev;
+  const out = [];
+  out.push(h("div", { class: "kpis" },
+    kpi("Precision", pct(ev.precision), `${cm.TP} of ${cm.TP + cm.FP} warnings were scam-style`),
+    kpi("Recall", pct(ev.recall), `${cm.TP} of ${cm.TP + cm.FN} scam-style messages warned`),
+    kpi("False-positive rate", pct(ev.fpr), `${cm.FP} of ${cm.FP + cm.TN} legit-style messages warned`),
+    kpi("F1", pct(ev.f1), `${cm.TP + cm.FP + cm.FN + cm.TN} labelled messages`),
+    kpi("Scam → High risk", `${ev.highOnScam}/${ev.scamCount}`, "rest got Needs checking"),
+    kpi("Borderline → Needs checking", `${ev.ambiguous.caution}/${ev.ambiguous.total}`, "honest uncertainty"),
+    kpi("Speed (p50 / p95)", `${ev.latency.p50.toFixed(2)} / ${ev.latency.p95.toFixed(2)} ms`, "per message, this device")));
+
+  out.push(h("h3", {}, "Confusion matrix"), h("div", { class: "tbl-wrap" }, h("table", { class: "cm" },
+    h("tr", {}, h("th", {}, ""), h("th", {}, "Label: scam-style"), h("th", {}, "Label: legit-style")),
+    h("tr", {}, h("th", {}, "Warning shown"), h("td", {}, `TP ${cm.TP}`), h("td", {}, `FP ${cm.FP}`)),
+    h("tr", {}, h("th", {}, "Few warning signs"), h("td", {}, `FN ${cm.FN}`), h("td", {}, `TN ${cm.TN}`)))));
+
+  const cmp = mode === "hybrid" ? [other, ev] : [ev, other];
+  out.push(h("h3", {}, "Rules only vs rules + classifier"), h("div", { class: "tbl-wrap" }, h("table", {},
+    h("tr", {}, h("th", {}, ""), h("th", {}, "Rules only"), h("th", {}, "Rules + classifier")),
+    h("tr", {}, h("td", {}, "Recall"), h("td", {}, pct(cmp[0].recall)), h("td", {}, pct(cmp[1].recall))),
+    h("tr", {}, h("td", {}, "False-positive rate"), h("td", {}, pct(cmp[0].fpr)), h("td", {}, pct(cmp[1].fpr))),
+    h("tr", {}, h("td", {}, "Scam → High risk"), h("td", {}, `${cmp[0].highOnScam}/${cmp[0].scamCount}`), h("td", {}, `${cmp[1].highOnScam}/${cmp[1].scamCount}`)),
+    h("tr", {}, h("td", {}, "Classifier alone (p ≥ 0.5)"), h("td", {}, "—"),
+      h("td", {}, cmp[1].mlOnly ? `recall ${pct(cmp[1].mlOnly.recall)}, precision ${pct(cmp[1].mlOnly.precision)}` : "—")))),
+    h("p", { class: "note" }, "On these sets the rules already catch every scam-style message, so the classifier adds no measured gain here. It is kept as a safety net for paraphrases that match no rule (it can raise a message to Needs checking, never to High risk). The classifier alone is weaker than the rules."));
+
+  out.push(h("h3", {}, "By language"), h("div", { class: "tbl-wrap" }, h("table", {},
+    h("tr", {}, h("th", {}, "Language"), h("th", {}, "TP"), h("th", {}, "FN"), h("th", {}, "FP"), h("th", {}, "TN")),
+    Object.entries(ev.byLang).map(([l, m]) => h("tr", {}, h("td", {}, l), h("td", {}, m.TP), h("td", {}, m.FN), h("td", {}, m.FP), h("td", {}, m.TN))))),
+    h("p", { class: "note" }, "Very small groups (6–20 messages per language): treat as a smoke test, not a statistic."));
+
+  out.push(h("h3", {}, `All ${rows.length} messages`), h("div", { class: "tbl-wrap" }, h("table", {},
+    h("tr", {}, h("th", {}, "ID"), h("th", {}, "Lang"), h("th", {}, "Message"), h("th", {}, "Label"), h("th", {}, "Verdict"), h("th", {}, "Reasons")),
+    ev.results.map((r) => {
+      const wrong = (r.label === "scam" && !ACTIONABLE.has(r.verdict)) || (r.label === "legit" && ACTIONABLE.has(r.verdict));
+      return h("tr", { class: wrong ? "wrong" : null }, h("td", {}, r.id), h("td", {}, r.language), h("td", {}, r.message),
+        h("td", {}, r.label), h("td", {}, h("span", { class: `pill ${r.verdict}` }, r.verdict.replace("_", " "))),
+        h("td", {}, r.reasons.join(", ") || "—"));
+    }))));
+  $("#out").replaceChildren(...out);
+}
+
+load().catch((e) => { $("#out").textContent = "Could not load evaluation: " + e.message; });

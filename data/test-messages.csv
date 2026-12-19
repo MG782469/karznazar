@@ -1,0 +1,61 @@
+﻿id,language,message,label,red_flags_present
+F001,en,DEMO: Nexora Leaf Loans claims guaranteed approval; advance fee required before release.,scam,GUARANTEE; ADVANCE_FEE
+F002,en,DEMO: ValeSprout Credit requires you to share OTP in chat.,scam,SECRET_REQUEST
+F003,en,DEMO: MoonFern Lending offers a loan via download APK at moonfern.example/app.apk.,scam,APK_INSTALL; APK_URL
+F004,en,DEMO: AmberKite Loans says send Aadhaar and selfie through chat.,scam,SENSITIVE_CHAT
+F005,en,DEMO: FernVale Credit requires repayment into an agent account.,scam,PERSONAL_PAYMENT
+F006,en,DEMO: MistQuill says allow contacts and all photos before loan review.,scam,ACCESS_CONTACTS
+F007,en,DEMO: SilverMoss Lending threatens to tell your contacts if you do not pay.,scam,THREAT
+F008,en,DEMO: JadePollen claims government guaranteed loan and no income check.,scam,FALSE_AUTHORITY; NO_ASSESSMENT
+F009,en,DEMO: LotusPebble says act now and pay before release.,scam,URGENCY; ADVANCE_FEE
+F010,en,"DEMO: CedarMint lender claim; apply at cedarmint.loan-check.example, not cedarmint.example.",scam,BRAND_SUBDOMAIN; DOMAIN_MISMATCH
+F011,hi,डेमो: नीलपंख ऋण में राशि जारी करने से पहले अग्रिम शुल्क माँगा गया।,scam,ADVANCE_FEE
+F012,hi,डेमो: चंद्रबेल क्रेडिट ने ओटीपी भेजें कहा।,scam,SECRET_REQUEST
+F013,hi,डेमो: हरितबिंदु ऋण के लिए एपीके इंस्टॉल करें: haritbindu.example/app.apk,scam,APK_INSTALL; APK_URL
+F014,hi,डेमो: स्वर्णपत्ती ऋण ने चैट में आधार भेजें और सेल्फी भेजें कहा।,scam,SENSITIVE_CHAT
+F015,hi,डेमो: मेघकली क्रेडिट की किस्त एजेंट के खाते में मांगी गई।,scam,PERSONAL_PAYMENT
+F016,hi,डेमो: धूपकण ऋण ने संपर्कों की अनुमति और कॉल लॉग मांगे।,scam,ACCESS_CONTACTS
+F017,hi,डेमो: शीतलपंख ने फोटो वायरल करने की धमकी दी।,scam,THREAT
+F018,hi,डेमो: पुष्परेखा ने आरबीआई गारंटी और बिना दस्तावेज का दावा किया।,scam,FALSE_AUTHORITY; NO_ASSESSMENT
+F019,hi,"डेमो: ताराबेल ऋण, आज ही पहले शुल्क देने का दबाव।",scam,URGENCY; ADVANCE_FEE
+F020,hi,डेमो: नदीपत्ती ने 100% मंजूरी और केवल व्हाट्सऐप संपर्क का दावा किया।,scam,GUARANTEE; CHAT_ONLY
+F021,hinglish,DEMO: NeelKiran loan ke liye pehle fee maangi gayi.,scam,ADVANCE_FEE
+F022,hinglish,DEMO: GulPatta credit agent bolta hai otp batao.,scam,SECRET_REQUEST
+F023,hinglish,"DEMO: ChayaMoss loan, apk install karo: chayamoss.example/demo.apk",scam,APK_INSTALL; APK_URL
+F024,hinglish,DEMO: MeghLata loan ke liye pan bhejo aur selfie bhejo.,scam,SENSITIVE_CHAT
+F025,hinglish,DEMO: KesarDew ki EMI agent ke account mein maangi gayi.,scam,PERSONAL_PAYMENT
+F026,hinglish,DEMO: DhoopLily loan ke liye contacts allow aur gallery access chahiye.,scam,ACCESS_CONTACTS
+F027,hinglish,DEMO: TaraFern recovery mein photo viral ki dhamki.,scam,THREAT
+F028,hinglish,"DEMO: GulKite ka claim rbi approved aur bina cibil, koi checking nahi.",scam,FALSE_AUTHORITY; NO_ASSESSMENT
+F029,hinglish,"DEMO: SonaMoss offer aaj hi, loan unlock fee pehle.",scam,URGENCY; ADVANCE_FEE
+F030,hinglish,DEMO: NadiQuill pakka loan aur sirf whatsapp ka claim.,scam,GUARANTEE; CHAT_ONLY
+F031,en,DEMO: CedarMint: review your KFS and APR in the app you installed independently.,legit,NONE
+F032,en,DEMO: BlueLoom Credit: your loan request is under review; approval is not guaranteed.,legit,NONE
+F033,en,DEMO: LotusPebble: repayment receipt available in your existing account.,legit,NONE
+F034,en,DEMO: RiverLace Loans: never share OTP or PIN with anyone.,legit,NEGATED_SECRET
+F035,en,DEMO: ValeSprout: a disclosed processing fee appears in your KFS; no separate agent payment.,legit,FEE_CONTEXT
+F036,en,DEMO: AmberKite: application declined after affordability checks.,legit,NONE
+F037,en,DEMO: SilverMoss: contact the grievance officer shown in your verified app.,legit,NONE
+F038,hi,"डेमो: नीलपंख ऋण: आवेदन की समीक्षा जारी है, मंजूरी निश्चित नहीं।",legit,NONE
+F039,hi,डेमो: मेघकली: अपने पहले से सत्यापित ऐप में केएफएस और एपीआर पढ़ें।,legit,NONE
+F040,hi,"डेमो: नदीपत्ती: किसी को ओटीपी न बताएं, भुगतान की जानकारी अपने खाते में देखें।",legit,NEGATED_SECRET
+F041,hi,डेमो: पुष्परेखा: किस्त की रसीद आपके खाते में उपलब्ध है।,legit,NONE
+F042,hi,"डेमो: स्वर्णपत्ती: शुल्क केएफएस में लिखा है, एजेंट को अलग से पैसा न दें।",legit,FEE_CONTEXT
+F043,hi,डेमो: ताराबेल: आपकी शिकायत प्राप्त हुई; अधिकारी का विवरण ऐप में देखें।,legit,NONE
+F044,hi,डेमो: हरितबिंदु: पात्रता आय और भुगतान क्षमता पर निर्भर है।,legit,NONE
+F045,hinglish,DEMO: NeelKiran loan request review mein hai; approval pakka nahi.,legit,NEGATED_GUARANTEE
+F046,hinglish,DEMO: MeghLata ke verified app mein KFS aur APR dekho.,legit,NONE
+F047,hinglish,DEMO: SonaMoss EMI receipt aapke existing account mein hai.,legit,NONE
+F048,hinglish,DEMO: GulPatta: otp kabhi kisi ko mat batao.,legit,NEGATED_SECRET
+F049,hinglish,"DEMO: TaraFern: fee KFS mein hai, agent ko alag se pay mat karo.",legit,FEE_CONTEXT
+F050,hinglish,DEMO: ChayaMoss loan complaint receive hui; official app mein status dekho.,legit,NONE
+F051,en,DEMO: CedarMint special loan offer expires today. Check your existing account independently.,borderline,URGENCY
+F052,en,DEMO: BlueLoom: pre-qualified loan offer; final eligibility review pending.,borderline,AMBIGUOUS_PREQUALIFIED
+F053,en,"DEMO: JadePollen link https://tiny-route.example/a (fictional shortener), destination unknown.",borderline,SHORTENER
+F054,en,DEMO: MoonFern: consent needed for camera during verified KYC.,borderline,KYC_CONTEXT
+F055,hi,"डेमो: नीलपंख से आज ही ऑफर, अंतिम पात्रता जांच बाकी है।",borderline,URGENCY
+F056,hi,डेमो: मेघकली से केएफएस का संदेश मिला; भेजने वाले की पुष्टि नहीं।,borderline,UNKNOWN_SENDER
+F057,hi,"डेमो: नया ऋण ऐप रूपकली नाम से मिला, निर्देशिका में जानकारी नहीं।",borderline,UNKNOWN_LENDER
+F058,hinglish,"DEMO: NadiQuill no CIBIL offer, income verification pending.",borderline,NO_ASSESSMENT
+F059,hinglish,"DEMO: KesarDew WhatsApp par info, verified app mein final process.",borderline,CHAT_CONTEXT
+F060,hinglish,DEMO: GulKite link http://gulkite.example/offer; message source unknown.,borderline,NO_HTTPS; UNKNOWN_SENDER

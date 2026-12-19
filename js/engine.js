@@ -19,6 +19,44 @@ export function normalizeText(text) {
     .trim();
 }
 
+// ------------------------------------------------------------ deobfuscate
+// Scammers disguise trigger words to dodge filters: "O.T.P", "o t p", "0TP",
+// "p!n", Cyrillic look-alikes, invisible characters, Devanagari digits.
+// This view is used ONLY for rule matching (the classifier keeps normalizeText).
+const LEET = { "0": "o", "1": "i", "3": "e", "4": "a", "5": "s", "7": "t", "@": "a", "$": "s", "!": "i", "|": "l" };
+const CYRILLIC = { "а": "a", "е": "e", "о": "o", "р": "p", "с": "c", "х": "x", "у": "y", "і": "i", "к": "k", "т": "t", "н": "h", "м": "m" };
+export function deobfuscate(norm) {
+  let s = norm
+    .replace(/[\u00AD\u2060\u180E]/g, "")
+    .replace(/[०-९]/g, (d) => String("०१२३४५६७८९".indexOf(d)))
+    .replace(/[аеорсхуiкнтм]/g, (c) => CYRILLIC[c] || c)
+    // single Latin letters split by ONE consistent separator: o.t.p / o t p / a-p-k / u*p*i
+    .replace(/(?<![\p{L}\p{N}])[a-z]([ .\-_*·•|])[a-z](?:\1[a-z])+(?![\p{L}\p{N}])/gu, (m) => resplit(m.replace(/[ .\-_*·•|]/g, "")))
+    // same trick in Devanagari for ओटीपी / पिन
+    .replace(/ओ[\s.\-]*टी[\s.\-]*पी/g, "ओटीपी").replace(/पि[\s.\-]+न/g, "पिन");
+  // leetspeak inside words that mix letters with digits/symbols (0tp → otp, p!n → pin)
+  s = s.replace(/(?<=\p{L})[!|](?=\p{L})/gu, (c) => LEET[c]);
+  s = s.replace(/[\p{L}0-9@$]+/gu, (tok) =>
+    /\p{L}/u.test(tok) && /[0-9@$]/.test(tok) && !UNIT_TOKEN.test(tok)
+      ? tok.replace(/[013457@$]/g, (c) => LEET[c]) : tok);
+  return s;
+}
+// Numbers with ordinary suffixes are left alone (2nd, 10k, 5min, rs500).
+const UNIT_TOKEN = /^(rs\.?)?[0-9]+(st|nd|rd|th|k|x|l|cr|rs|am|pm|gb|mb|min|mins|hr|hrs|days?|months?|yrs?)?$/;
+// "u p i p i n" joins to "upipin"; split it back when it is made only of trigger words.
+const GLUE_WORDS = ["aadhaar", "whatsapp", "contacts", "selfie", "cibil", "photo", "loan", "upi", "pin", "otp",
+  "apk", "pan", "fee", "kyc", "emi", "cvv", "sms", "link", "app"];
+function resplit(word) {
+  const parts = [];
+  let i = 0;
+  while (i < word.length) {
+    const w = GLUE_WORDS.find((g) => word.startsWith(g, i));
+    if (!w) return word;
+    parts.push(w); i += w.length;
+  }
+  return parts.join(" ");
+}
+
 // ----------------------------------------------------------- context words
 const LOAN_CONTEXT = [
   "loan", "loans", "lending", "lender", "credit", "emi", "kfs", "apr", "disbursal",
@@ -52,6 +90,7 @@ const PATTERN_RULES = [
   { id: "THREAT", re: /(वायरल|बदनाम|रिश्तेदारों को)/u },
   { id: "ADVANCE_FEE", re: /\b(pay|deposit|transfer|bhejo|jama karo)\b(?:\W+[\p{L}\p{N}]+){0,4}?\W+(processing fee|processing charge|registration fee|file charge|security deposit)\b/u },
   { id: "ADVANCE_FEE", re: /\b(processing fee|registration fee|file charge)\b(?:\W+[\p{L}\p{N}]+){0,2}?\W+(bhejo|jama karo|pay karo|first|pehle)\b/u },
+  { id: "ADVANCE_FEE", re: /\b(fee|fees|charge)\s+pehle\b/u },
   { id: "ADVANCE_FEE", re: /(पहले|अग्रिम)(?:\s+\S+){0,2}?\s+(शुल्क|फीस|पैसे|पैसा)/u },
   { id: "NO_ASSESSMENT", re: /\b(koi|bina)\s+documents?\b|\bdocuments?\s+nahi\b/u },
   { id: "URGENCY", re: /\b(limited period|aaj raat tak|turant|abhi apply)\b/u },
@@ -336,7 +375,14 @@ export function analyze(text, ctx, opts = {}) {
   if (original.length > LIMITS.maxChars) return { verdict: "TOO_LONG" };
 
   const norm = normalizeText(original);
-  const { hits, negated } = matchTextRules(norm, rules);
+  const clean = opts.deobfuscate === false ? norm : deobfuscate(norm);
+  const { hits, negated } = matchTextRules(clean, rules);
+  // Words that only match after undoing disguises → the disguise is itself a warning.
+  let disguised = [];
+  if (clean !== norm) {
+    const plain = matchTextRules(norm, rules).hits;
+    disguised = [...hits.keys()].filter((id) => !plain.has(id));
+  }
   const urls = extractUrls(original).map((u) => analyzeUrl(u, directory));
   const claims = findLenderClaims(original, norm, directory, opts.claim);
   const dir = checkDirectory(claims, urls, directory);
@@ -346,7 +392,10 @@ export function analyze(text, ctx, opts = {}) {
   for (const r of rules.url_rules) weights[r.id] = r.weight;
 
   const evidence = new Map();
-  for (const [id, h] of hits) evidence.set(id, { id, kind: "text", span: h.span, weight: weights[id] });
+  for (const [id, h] of hits) evidence.set(id, { id, kind: "text", span: h.span, weight: weights[id], disguised: disguised.includes(id) });
+  if (disguised.length) {
+    evidence.set("OBFUSCATED", { id: "OBFUSCATED", kind: "text", span: disguised.map((id) => hits.get(id).span).join(", "), weight: 2 });
+  }
   for (const u of urls) for (const f of u.flags) {
     if (!evidence.has(f)) evidence.set(f, { id: f, kind: "url", span: u.registrable || u.raw, weight: weights[f] ?? 1 });
   }
@@ -378,7 +427,7 @@ export function analyze(text, ctx, opts = {}) {
   }
 
   const hardStops = [...evidence.keys()].filter((id) => rules.scoring.hard_stop.includes(id));
-  const loanContext = LOAN_CONTEXT.some((w) => buildKeywordRe(w).test(norm)) || claims.length > 0 || urls.length > 0;
+  const loanContext = LOAN_CONTEXT.some((w) => buildKeywordRe(w).test(clean)) || claims.length > 0 || urls.length > 0;
 
   let verdict;
   const th = rules.thresholds;

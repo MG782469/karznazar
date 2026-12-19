@@ -103,6 +103,21 @@ test("ML alone can never produce HIGH", () => {
     if (out.verdict === "HIGH") assert.ok(out.reasons.some((x) => x.kind !== "model"), r.id);
   }
 });
+test("disguised OTP request (O.T.P / 0TP / o t p / Cyrillic) is caught and flagged as disguised", () => {
+  for (const m of ["Loan ke liye O.T.P batao", "loan: share 0TP now", "Loan agent: share o t p", "Loan: share ОТР now", "Loan ke liye u p i p i n batao"]) {
+    const r = v(m);
+    assert.equal(r.verdict, "HIGH", m);
+    assert.ok(ids(r).includes("OBFUSCATED"), m);
+  }
+});
+test("deobfuscation leaves amounts and normal words alone", () => {
+  const r = v("BlueLoom Credit: EMI of Rs 2100 due on 5th, 10k limit. Pay in the official app.");
+  assert.equal(r.verdict, "FEW_SIGNS");
+  assert.ok(!ids(r).includes("OBFUSCATED"));
+});
+test("disguised safety advice stays safety advice", () => {
+  assert.equal(v("Loan tip: never share O.T.P with anyone").verdict, "FEW_SIGNS");
+});
 test("registrable domain handles Indian suffixes", () => {
   assert.equal(registrableDomain("www.sbi.bank.in"), "sbi.bank.in");
   assert.equal(registrableDomain("a.b.example.co.in"), "example.co.in");

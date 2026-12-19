@@ -2,7 +2,7 @@
 // Runs the same engine the browser uses on both synthetic test sets.
 import { readFileSync, existsSync } from "node:fs";
 import { parseCsv } from "../js/engine.js";
-import { evaluate } from "../js/metrics.js";
+import { evaluate, robustness } from "../js/metrics.js";
 import { loadModel } from "../js/model.js";
 
 const root = new URL("../", import.meta.url);
@@ -21,6 +21,13 @@ for (const set of ["test-messages.csv", "heldout-messages.csv"]) {
     console.log(`CM`, ev.cm, `precision ${f(ev.precision)} recall ${f(ev.recall)} F1 ${f(ev.f1)} FPR ${f(ev.fpr)} acc ${f(ev.accuracy)}`);
     if (ev.mlOnly) console.log(`ML alone (p≥0.5)`, ev.mlOnly.cm, `precision ${f(ev.mlOnly.precision)} recall ${f(ev.mlOnly.recall)} acc ${f(ev.mlOnly.accuracy)}`);
     console.log(`scam→HIGH ${ev.highOnScam}/${ev.scamCount}; borderline→CAUTION ${ev.ambiguous.caution}/${ev.ambiguous.total}; latency p50 ${ev.latency.p50?.toFixed(2)}ms p95 ${ev.latency.p95?.toFixed(2)}ms`);
+    if (useModel || !model) {
+      const on = robustness(rows, { rules, directory, model }, { useModel, deobfuscate: true });
+      const off = robustness(rows, { rules, directory, model }, { useModel, deobfuscate: false });
+      for (let i = 0; i < on.length; i++) {
+        console.log(`  robustness ${on[i].name.padEnd(34)} caught ${on[i].caught}/${on[i].changed} (without deobfuscation ${off[i].caught}/${off[i].changed}); legit false alarms ${on[i].falseAlarms}/${on[i].legitChanged}`);
+      }
+    }
     const wrong = ev.results.filter((r) =>
       (r.label === "scam" && !["HIGH", "CAUTION"].includes(r.verdict)) ||
       (r.label === "legit" && ["HIGH", "CAUTION"].includes(r.verdict)));

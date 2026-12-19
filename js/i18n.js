@@ -174,6 +174,57 @@ export const UI = {
   },
 };
 
+// Extra UI strings for highlight, comparison and family sharing.
+export const UI2 = {
+  en: {
+    yourMsg: "Your message, with warning words marked",
+    cmpTitle: "A genuine lender vs this message",
+    cmpGenuine: "Genuine lender", cmpThis: "This message",
+    found: "Found", notSeen: "Not seen",
+    share: "Ask family before acting", shareDone: "Copied — paste it to a family member on WhatsApp.",
+    shareHead: "I checked a loan message with KarzNazar", shareVerdict: "Result", shareWhy: "Why",
+    shareFoot: "(The message itself was not shared.) Can we talk before I do anything?",
+  },
+  hi: {
+    yourMsg: "आपका मैसेज, चेतावनी वाले शब्द चिह्नित",
+    cmpTitle: "असली ऋणदाता बनाम यह मैसेज",
+    cmpGenuine: "असली ऋणदाता", cmpThis: "यह मैसेज",
+    found: "मिला", notSeen: "नहीं दिखा",
+    share: "कुछ करने से पहले घरवालों से पूछें", shareDone: "कॉपी हो गया — व्हाट्सऐप पर घर के किसी सदस्य को भेजें।",
+    shareHead: "मैंने KarzNazar से एक लोन मैसेज जांचा", shareVerdict: "नतीजा", shareWhy: "कारण",
+    shareFoot: "(असली मैसेज शेयर नहीं किया गया।) कुछ करने से पहले बात कर सकते हैं?",
+  },
+  hinglish: {
+    yourMsg: "Aapka message, warning wale shabd mark kiye gaye",
+    cmpTitle: "Asli lender vs ye message",
+    cmpGenuine: "Asli lender", cmpThis: "Ye message",
+    found: "Mila", notSeen: "Nahi dikha",
+    share: "Kuch karne se pehle ghar walon se poochho", shareDone: "Copy ho gaya — WhatsApp pe ghar ke kisi bade ko bhej do.",
+    shareHead: "Maine KarzNazar se ek loan message check kiya", shareVerdict: "Result", shareWhy: "Kyun",
+    shareFoot: "(Asli message share nahi kiya.) Kuch karne se pehle baat kar sakte hain?",
+  },
+};
+
+// "What a genuine lender does" vs this message. ids = rules that break the row.
+export const COMPARE = [
+  { ids: ["ADVANCE_FEE", "PERSONAL_PAYMENT"],
+    en: "Takes no fee before the loan; money goes straight to your bank account", hi: "लोन से पहले कोई फीस नहीं; पैसा सीधे आपके बैंक खाते में", hinglish: "Loan se pehle koi fee nahi; paisa seedha aapke bank account mein" },
+  { ids: ["SECRET_REQUEST"],
+    en: "Never asks for OTP, PIN or password", hi: "कभी ओटीपी, पिन या पासवर्ड नहीं मांगता", hinglish: "Kabhi OTP, PIN ya password nahi maangta" },
+  { ids: ["APK_INSTALL", "APK_URL"],
+    en: "Uses an app from the official app store, not a file link", hi: "आधिकारिक ऐप स्टोर का ऐप, फ़ाइल लिंक नहीं", hinglish: "Official app store ka app, file link nahi" },
+  { ids: ["ACCESS_CONTACTS"],
+    en: "Does not take your contacts or gallery", hi: "आपके संपर्क या गैलरी नहीं लेता", hinglish: "Aapke contacts ya gallery nahi leta" },
+  { ids: ["THREAT"],
+    en: "Recovers dues lawfully, never threatens or shames", hi: "कानूनी तरीके से वसूली, कभी धमकी या बदनामी नहीं", hinglish: "Legal tarike se recovery, kabhi dhamki ya badnaami nahi" },
+  { ids: ["GUARANTEE", "NO_ASSESSMENT", "FALSE_AUTHORITY"],
+    en: "Checks if you can repay; never 'guaranteed' or 'RBI approved' offers", hi: "चुकाने की क्षमता जांचता है; 'पक्का' या 'आरबीआई मंज़ूर' ऑफ़र नहीं", hinglish: "Repay capacity check karta hai; 'pakka' ya 'RBI approved' offer nahi" },
+  { ids: ["DOMAIN_MISMATCH", "BRAND_SUBDOMAIN", "CONFUSABLE", "SHORTENER", "USERINFO", "IP_HOST"],
+    en: "Uses its own official website", hi: "अपनी आधिकारिक वेबसाइट इस्तेमाल करता है", hinglish: "Apni official website use karta hai" },
+  { ids: ["SENSITIVE_CHAT", "CHAT_ONLY"],
+    en: "Does KYC inside its verified app, not on WhatsApp", hi: "केवाईसी अपने सत्यापित ऐप में, व्हाट्सऐप पर नहीं", hinglish: "KYC apne verified app mein, WhatsApp pe nahi" },
+];
+
 // Plain-language reason per rule: [title, what to do]
 export const REASONS = {
   ADVANCE_FEE: {
@@ -296,6 +347,11 @@ export const REASONS = {
     hi: ["वेबसाइट का अंत अक्सर गलत इस्तेमाल होता है", "अकेले यह कमज़ोर संकेत है।"],
     hinglish: ["Website ka ending aksar misuse hota hai", "Akele ye weak signal hai."],
   },
+  OBFUSCATED: {
+    en: ["Hides risky words with tricks (O.T.P, 0TP, odd letters)", "Genuine lenders write normally. Disguising words to dodge filters is a warning sign."],
+    hi: ["खतरनाक शब्दों को चालाकी से छिपाया गया (O.T.P, 0TP, अजीब अक्षर)", "असली ऋणदाता सामान्य तरीके से लिखते हैं। फ़िल्टर से बचने के लिए शब्द छिपाना चेतावनी का संकेत है।"],
+    hinglish: ["Risky shabd chalaki se chhupaye gaye (O.T.P, 0TP, ajeeb letters)", "Asli lender normal likhte hain. Filter se bachne ke liye shabd chhupana warning sign hai."],
+  },
   ML_PATTERN: {
     en: ["Wording resembles scam-style messages", "Our small on-device model flagged the language. No exact rule matched, so verify before acting."],
     hi: ["भाषा धोखाधड़ी वाले मैसेज जैसी है", "फ़ोन पर चलने वाले छोटे मॉडल ने भाषा पर ध्यान दिलाया। कोई नियम सीधे नहीं मिला, इसलिए पहले जांचें।"],
@@ -313,6 +369,8 @@ export const OFFICIAL_LINKS = [
 
 export const DEMOS = [
   { id: "F022", tag: { en: "Hinglish · OTP", hi: "हिंग्लिश · ओटीपी", hinglish: "Hinglish · OTP" } },
+  { text: "DEMO: Aapka 25,000 ka l0an ready hai! Bas apna O.T.P bhejo aur 499 fee pehle bharo. Jaldi karo!",
+    tag: { en: "Disguised O.T.P", hi: "छिपा हुआ O.T.P", hinglish: "Chhupa O.T.P" } },
   { id: "F010", tag: { en: "Name ≠ link", hi: "नाम ≠ लिंक", hinglish: "Naam ≠ link" } },
   { id: "F017", tag: { en: "Hindi · threat", hi: "हिंदी · धमकी", hinglish: "Hindi · dhamki" } },
   { id: "F023", tag: { en: "APK link", hi: "एपीके लिंक", hinglish: "APK link" } },

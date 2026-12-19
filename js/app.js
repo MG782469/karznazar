@@ -2,7 +2,7 @@
 // never as a link, never fetched. Only fixed official links are clickable.
 import { analyze, parseCsv } from "./engine.js";
 import { loadModel } from "./model.js";
-import { UI, REASONS, OFFICIAL_LINKS, DEMOS } from "./i18n.js";
+import { UI, UI2, REASONS, OFFICIAL_LINKS, DEMOS, COMPARE } from "./i18n.js";
 
 const $ = (s) => document.querySelector(s);
 let lang = localStorage.getItem("kn-lang") || "hinglish";
@@ -47,7 +47,7 @@ function applyLang() {
   document.querySelectorAll("[data-lang]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.lang === lang)));
   const demos = $("#demos");
   demos.replaceChildren(...DEMOS.map((d) => h("button", {
-    type: "button", class: "chip", onclick: () => { $("#msg").value = demoRows[d.id]; $("#claim").value = ""; count(); run(); },
+    type: "button", class: "chip", onclick: () => { $("#msg").value = d.text || demoRows[d.id]; $("#claim").value = ""; count(); run(); },
   }, d.tag[lang])));
   netStatus();
   if (last) render(last);
@@ -82,9 +82,65 @@ function emptyState() {
     h("p", { class: "empty-title" }, t().emptyTitle), h("p", {}, t().emptyBody));
 }
 
+// ------------------------------------------------------- highlighting
+// Find each matched phrase in the ORIGINAL text, tolerating the disguises the
+// engine undoes (O.T.P, 0TP, Cyrillic, invisible chars). Returns text nodes +
+// <mark> elements only — the message is never parsed as HTML.
+const LOOK = { o: "o0о", i: "i1!|і", e: "e3е", a: "a4@а", s: "s5$", t: "t7т", l: "l1|", p: "pр", c: "cс", x: "xх", y: "yу", k: "kк", h: "hн", m: "mм" };
+const SEP = "[\\s.\\-_*·•|\\u200B-\\u200D\\u00AD]*";
+function fuzzyRe(span) {
+  const chars = Array.from(span.trim());
+  const parts = chars.map((ch) => {
+    if (/\s/.test(ch)) return "\\s+";
+    const alts = LOOK[ch] || ch;
+    return "[" + Array.from(alts).map((c) => c.replace(/[\\\]^-]/g, "\\$&")).join("") + "]";
+  });
+  return new RegExp(parts.join(SEP), "giu");
+}
+
+function highlighted(original, r) {
+  const ranges = [];
+  for (const e of r.reasons) {
+    let re;
+    if (e.kind === "text") re = fuzzyRe(e.span);
+    else if (e.kind === "url") {
+      const u = r.urls.find((x) => x.registrable === e.span || x.raw === e.span);
+      if (!u) continue;
+      re = new RegExp(u.raw.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "g");
+    } else continue;
+    for (const m of original.matchAll(re)) {
+      if (m[0]) ranges.push([m.index, m.index + m[0].length, e.kind, r.hardStops.includes(e.id)]);
+    }
+  }
+  ranges.sort((a, b) => a[0] - b[0]);
+  const nodes = [];
+  let pos = 0;
+  for (const [s, end, kind, hard] of ranges) {
+    if (s < pos) continue; // skip overlaps
+    if (s > pos) nodes.push(document.createTextNode(original.slice(pos, s)));
+    nodes.push(h("mark", { class: `hl ${kind}${hard ? " hard" : ""}` }, original.slice(s, end)));
+    pos = end;
+  }
+  if (pos < original.length) nodes.push(document.createTextNode(original.slice(pos)));
+  return { nodes, count: ranges.length };
+}
+
+// ------------------------------------------------------- family share
+async function shareWithFamily(r) {
+  const L = t(), M = UI2[lang];
+  const reasons = r.reasons.slice(0, 3).map((e) => "• " + (REASONS[e.id]?.[lang]?.[0] || e.id)).join("\n");
+  const text = `${M.shareHead}\n${M.shareVerdict}: ${L.verdict[r.verdict][0]}\n${M.shareWhy}:\n${reasons}\n${M.shareFoot}`;
+  try {
+    if (navigator.share) { await navigator.share({ text }); return; }
+  } catch (e) { if (e.name === "AbortError") return; }
+  try { await navigator.clipboard.writeText(text); $("#voiceMsg").textContent = M.shareDone; }
+  catch { $("#voiceMsg").textContent = text; }
+}
+
 function run() {
   stopSpeech();
   last = analyze($("#msg").value, ctx, { claim: $("#claim").value });
+  last.original = $("#msg").value;
   render(last);
   $("#result").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
 }
@@ -100,8 +156,18 @@ function render(r) {
     h("div", {}, h("p", { class: "v-title" }, title), h("p", { class: "v-sub" }, sub)),
     ["HIGH", "CAUTION", "FEW_SIGNS"].includes(r.verdict)
       ? h("button", { type: "button", class: "btn listen", id: "listen", onclick: () => toggleSpeech(r) }, "🔊 " + L.listen) : null));
+  const M = UI2[lang];
+  if (["HIGH", "CAUTION"].includes(r.verdict)) {
+    box.push(h("button", { type: "button", class: "btn family", onclick: () => shareWithFamily(r) }, "👪 " + M.share));
+  }
   box.push(h("p", { id: "voiceMsg", class: "voice-msg", role: "status" }));
   if (!r.reasons) { $("#result").replaceChildren(...box); return; }
+
+  // The user's own message with the risky words marked
+  if (r.original && r.reasons.length) {
+    const hl = highlighted(r.original, r);
+    if (hl.count) box.push(h("h3", {}, M.yourMsg), h("blockquote", { class: "msg-hl", lang: "" }, hl.nodes));
+  }
 
   // Why
   const reasons = r.reasons.map((e) => {
@@ -116,6 +182,18 @@ function render(r) {
   if (r.safeAdvice.length) {
     box.push(h("p", { class: "safe-advice" }, "✓ " + L.safeAdvice + ": ",
       ...r.safeAdvice.map((s) => h("mark", { class: "ok" }, s.span))));
+  }
+
+  // Genuine lender vs this message
+  if (["HIGH", "CAUTION", "FEW_SIGNS"].includes(r.verdict)) {
+    const have = new Set(r.reasons.map((e) => e.id));
+    box.push(h("h3", {}, M.cmpTitle), h("div", { class: "tbl-wrap" }, h("table", { class: "cmp" },
+      h("tr", {}, h("th", {}, M.cmpGenuine), h("th", {}, M.cmpThis)),
+      COMPARE.map((c) => {
+        const bad = c.ids.some((id) => have.has(id));
+        return h("tr", { class: bad ? "bad" : "" }, h("td", {}, "✓ " + c[lang]),
+          h("td", { class: "st" }, bad ? "✗ " + M.found : "– " + M.notSeen));
+      }))));
   }
 
   // Links (inert text only)

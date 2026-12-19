@@ -11,6 +11,44 @@ function quantile(sorted, q) {
   return sorted[i];
 }
 
+// ------------------------------------------------------------ robustness
+// Deterministic disguises scammers use to slip past keyword filters.
+const KEYWORDS = /\b(otp|pin|apk|upi|aadhaar|pan|selfie|fee|cibil|whatsapp|contacts|photo|loan)\b/gi;
+const spaced = (sep) => (m) => m.split("").join(sep);
+export const PERTURBATIONS = {
+  "Dots (o.t.p)": (s) => s.replace(KEYWORDS, spaced(".")),
+  "Spaces (o t p)": (s) => s.replace(KEYWORDS, spaced(" ")),
+  "Leetspeak (0tp, f33)": (s) => s.replace(KEYWORDS, (m) => m.replace(/o/gi, "0").replace(/e/gi, "3").replace(/a/gi, "4")),
+  "Invisible characters": (s) => s.replace(KEYWORDS, (m) => m.split("").join("\u200B")),
+  "Cyrillic look-alikes": (s) => s.replace(KEYWORDS, (m) => m.replace(/o/g, "о").replace(/a/g, "а").replace(/p/g, "р")),
+  "ALL CAPS": (s) => s.toUpperCase(),
+  "Devanagari digits + spaced ओटीपी": (s) => s.replace(/[0-9]/g, (d) => "०१२३४५६७८९"[d]).replace(/ओटीपी/g, "ओ टी पी"),
+};
+
+export function robustness(rows, ctx, { useModel, deobfuscate = true }) {
+  const scams = rows.filter((r) => r.label === "scam");
+  const out = [];
+  for (const [name, fn] of Object.entries(PERTURBATIONS)) {
+    let changed = 0, caught = 0;
+    for (const r of scams) {
+      const p = fn(r.message);
+      if (p === r.message) continue;
+      changed++;
+      if (ACTIONABLE.has(analyze(p, ctx, { useModel, deobfuscate }).verdict)) caught++;
+    }
+    // Same disguise applied to legit-style messages must not create false alarms.
+    let legitChanged = 0, falseAlarms = 0;
+    for (const r of rows.filter((x) => x.label === "legit")) {
+      const p = fn(r.message);
+      if (p === r.message) continue;
+      legitChanged++;
+      if (ACTIONABLE.has(analyze(p, ctx, { useModel, deobfuscate }).verdict)) falseAlarms++;
+    }
+    out.push({ name, changed, caught, legitChanged, falseAlarms });
+  }
+  return out;
+}
+
 export function evaluate(rows, ctx, { useModel }) {
   // Warm-up: the first call compiles every rule regex (one-off cold start),
   // so latency below is the steady-state per-message cost.

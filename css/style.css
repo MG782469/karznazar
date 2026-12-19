@@ -160,3 +160,15 @@ th { background: #eef2f5; }
 @media print { .top-tools, .actions, .chips, .tabs, .official { display: none; } }
 .back { color: #fff; }
 .notice { margin: 14px 0; }
+
+/* highlight, comparison, family share */
+.msg-hl { margin: 0; padding: 12px 14px; background: #fffdf9; border: 1px solid var(--line); border-left: 4px solid var(--navy); border-radius: 10px; white-space: pre-wrap; word-break: break-word; line-height: 1.8; }
+mark.hl { background: #ffe2b8; color: #3c2400; border-bottom: 2px solid #c58a1c; padding: 1px 3px; }
+mark.hl.hard { background: #fdd3d0; color: #7a120d; border-bottom-color: var(--high); font-weight: 650; }
+mark.hl.url { background: #e3e8ee; color: #23313c; border-bottom: 2px dashed #5a6b78; font-family: var(--mono); font-size: .9em; }
+table.cmp td { font-size: .9rem; }
+table.cmp .st { white-space: nowrap; color: var(--muted); }
+table.cmp tr.bad td { background: var(--high-bg); }
+table.cmp tr.bad .st { color: var(--high); font-weight: 700; }
+.btn.family { margin-top: 10px; width: 100%; background: #fff; border-color: var(--navy); color: var(--navy); min-height: 44px; }
+.btn.family:hover { background: #eef3f7; }

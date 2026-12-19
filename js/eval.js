@@ -1,6 +1,6 @@
 import { parseCsv } from "./engine.js";
 import { loadModel } from "./model.js";
-import { evaluate, ACTIONABLE } from "./metrics.js";
+import { evaluate, robustness, ACTIONABLE } from "./metrics.js";
 
 const $ = (s) => document.querySelector(s);
 function h(tag, attrs = {}, ...kids) {
@@ -61,6 +61,14 @@ async function run() {
     h("tr", {}, h("td", {}, "Classifier alone (p ≥ 0.5)"), h("td", {}, "—"),
       h("td", {}, cmp[1].mlOnly ? `recall ${pct(cmp[1].mlOnly.recall)}, precision ${pct(cmp[1].mlOnly.precision)}` : "—")))),
     h("p", { class: "note" }, "On these sets the rules already catch every scam-style message, so the classifier adds no measured gain here. It is kept as a safety net for paraphrases that match no rule (it can raise a message to Needs checking, never to High risk). The classifier alone is weaker than the rules."));
+
+  const rob = robustness(rows, ctx, { useModel: mode === "hybrid", deobfuscate: true });
+  const robOff = robustness(rows, ctx, { useModel: mode === "hybrid", deobfuscate: false });
+  out.push(h("h3", {}, "Robustness: scam messages disguised the way scammers do"), h("div", { class: "tbl-wrap" }, h("table", {},
+    h("tr", {}, h("th", {}, "Disguise"), h("th", {}, "Scams still warned"), h("th", {}, "Without de-disguising"), h("th", {}, "False alarms on disguised legit messages")),
+    rob.map((r, i) => h("tr", {}, h("td", {}, r.name), h("td", {}, `${r.caught}/${r.changed}`),
+      h("td", {}, `${robOff[i].caught}/${robOff[i].changed}`), h("td", {}, `${r.falseAlarms}/${r.legitChanged}`))))),
+    h("p", { class: "note" }, "Each scam-style message is rewritten automatically (e.g. “share OTP” → “share O.T.P” / “0TP” / Cyrillic “ОТР”) and checked again. Only messages the disguise actually changed are counted."));
 
   out.push(h("h3", {}, "By language"), h("div", { class: "tbl-wrap" }, h("table", {},
     h("tr", {}, h("th", {}, "Language"), h("th", {}, "TP"), h("th", {}, "FN"), h("th", {}, "FP"), h("th", {}, "TN")),

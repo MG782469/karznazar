@@ -88,13 +88,24 @@ const CLAUSE_SPLIT = /[.;!?।\n]|,|\bbut\b|\blekin\b|\bpar\b|(?<=\b(?:nahi|nahi
 
 // Extra pattern rules: flexible word-window matches that fixed phrases miss.
 // Each is applied to normalized text; same negation policy as keywords.
+// Every Hinglish form of "tell / send / give / type it": stem × ending, built in
+// one place so "bata do", "bata dena", "bata dijiye", "bata de", "batao" … all
+// behave the same. (Negated forms — "mat batana" — are handled by isNegated.)
+const HL_STEMS = ["bata", "bhej", "de", "bol", "likh", "daal", "dal", "share kar", "send kar", "forward kar", "enter kar"];
+const HL_ENDS = ["do", "dena", "dijiye", "dijiyega", "de", "dein", "dena hai"];
+const HL_GIVE = [
+  ...HL_STEMS.flatMap((st) => HL_ENDS.map((e) => `${st} ${e}`)),
+  "batao", "bhejo", "dedo", "bolo", "likho", "daalo", "dalo", "share karo", "share karein", "batayein", "bataiye",
+  "bhejiye", "batana", "bhejna", "bolna", "likhna", "daalna", "share karna",
+].sort((a, b) => b.length - a.length).join("|");
+
 const PATTERN_RULES = [
   { id: "SECRET_REQUEST", re: /\b(share|send|tell|give|provide|forward|confirm|enter here)\b(?:[^\p{L}\p{N}.!?।]+[\p{L}\p{N}]+){0,3}?[^\p{L}\p{N}.!?।]+(otp|upi pin|pin|cvv|password)\b/u },
-  { id: "SECRET_REQUEST", re: /\b(otp|upi pin|pin|cvv|password)\b(?:[^\p{L}\p{N}.!?।]+[\p{L}\p{N}]+){0,2}?[^\p{L}\p{N}.!?।]+(bhejo|batao|bata do|bhej do|share karo|de do|do)\b/u },
-  { id: "SECRET_REQUEST", re: /(ओटीपी|पिन|पासवर्ड|सीवीवी)(?:\s+\S+){0,2}?\s+(बता दें|बता दो|बता दीजिए|भेज दें|भेज दो|बताएं|बताइए|बताओ|भेजें|भेजो|भेजिए|दें|दीजिए|डालें|डालो)/u },
+  { id: "SECRET_REQUEST", re: new RegExp(String.raw`\b(otp|upi pin|pin|cvv|password)\b(?:[^\p{L}\p{N}.!?।]+[\p{L}\p{N}]+){0,2}?[^\p{L}\p{N}.!?।]+(${HL_GIVE}|do)\b`, "u") },
+  { id: "SECRET_REQUEST", re: /(ओटीपी|पिन|पासवर्ड|सीवीवी)(?:\s+\S+){0,2}?\s+(शेयर करें|शेयर करो|शेयर कर दें|शेयर कीजिए|बता दें|बता दो|बता दीजिए|भेज दें|भेज दो|बताएं|बताइए|बताओ|भेजें|भेजो|भेजिए|दें|दीजिए|डालें|डालो)/u },
   // A PIN is never needed to RECEIVE money: "loan paane ke liye UPI PIN daalo"
   { id: "SECRET_REQUEST", re: /\b(receive|paane|pane|milne|lene|credit|disburse)\b(?:[^\p{L}\p{N}.!?।]+[\p{L}\p{N}]+){0,4}?[^\p{L}\p{N}.!?।]+(upi pin|pin|otp)\b/u },
-  { id: "SECRET_REQUEST", re: /\b(otp|upi pin|pin)\b(?:[^\p{L}\p{N}.!?।]+[\p{L}\p{N}]+){0,2}?[^\p{L}\p{N}.!?।]+(daalo|dalo|daaliye|daliye|enter karo|enter karein|likho)\b/u },
+  { id: "SECRET_REQUEST", re: /\b(otp|upi pin|pin)\b(?:[^\p{L}\p{N}.!?।]+[\p{L}\p{N}]+){0,2}?[^\p{L}\p{N}.!?।]+(daalo|dalo|daaliye|daliye|enter karo|enter karein|enter kar do|enter kar dena|likho)\b/u },
   { id: "SECRET_REQUEST", re: /(पाने|मिलने|लेने)(?:\s+\S+){0,4}?\s+(यूपीआई पिन|पिन|ओटीपी)/u },
   // "Enter your UPI PIN to receive the loan amount"
   { id: "SECRET_REQUEST", re: /\b(upi pin|pin|otp)\b(?:[^\p{L}\p{N}.!?।]+[\p{L}\p{N}]+){0,2}?[^\p{L}\p{N}.!?।]+(to|for)\W+(receive|get|claim|credit)\b/u },

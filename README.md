@@ -78,7 +78,7 @@ python -m http.server 5173      # or: npm run serve
 ## Tests and evaluation
 
 ```bash
-npm test          # 36 unit tests + evaluation on both test sets
+npm test          # 36 unit tests + 572-message grammar grid + 3-language consistency + evaluation on both test sets
 python -I scripts/train_model.py   # regenerate training corpus + model + parity reference
 ```
 
@@ -108,6 +108,8 @@ Steady-state analysis time is about **0.3 ms per message (p50)** on a laptop bro
 The two blind sets are the most honest numbers here, and **blind set 2 shows the real weakness: on its first run KarzNazar warned on only 5 of 10 scams.** It missed phrasings the rules had never seen — "File charge 799 abhi Paytm karo", "confirm the number you receive by SMS", Hindi "प्रतिनिधि के खाते में … शुल्क भेजें", "PAN photo and a selfie here on WhatsApp", Hindi "एटीएम पिन … एसएमएस करें" — and raised a false alarm on "if anyone asks you to start AnyDesk, refuse". The engine was then fixed with general rules (fee amount + pay-now verb, one-time code described without "OTP", Hindi agent-account and SMS-the-PIN patterns, refusal advice only when the "if anyone" comes before the request and the refusal after it, a check that every occurrence of a phrase is examined, not just the first). After fixing, blind set 2 gives 10/10 warned and 1/10 false alarm (a message naming a lender that is not in the demo directory, which is shown as *check first* by design) — but those after-fix numbers are **not** blind any more. Expect a new, unseen set to again score well below the development sets.
 
 The first blind set's original errors: a missed "read out the 6-digit code" request, and two false alarms on safety advice ("we never ask you to pay… a personal account", "if someone asks you to screen share, refuse"). On this set the classifier caught one scam the rules missed ("Deposit Rs 1500 insurance charge before disbursal"), which is the first measured gain from the ML safety net.
+
+**Grammar-variation grid.** `tests/variations.mjs` builds 572 messages: 9 Hinglish and 7 Hindi ways of naming a secret ("OTP", "phone par aaya OTP", "6 ank ka code", "छह अंकों का कोड", "सत्यापन कोड" …) × every verb form ("bata do / bata dena / bata dijiye / bata de / batao / dedo / शेयर करें" …) as a request, and the same words as safety advice ("kabhi mat batana", "kisi ko bhi nahi bhejna", "कभी न बताएं"). **First run: 265 of 362 correct** — "bata do" was caught but "bata dena" was not. Verb forms are now built in one place (stem × ending) and the grid gives 572/572; it runs with `npm test` so a later change cannot silently break it. It is a regression test written by the team, not a measure of real-world accuracy.
 
 **Same message, three languages.** 12 situations, each written in English, Hindi and Hinglish (`data/language-triplets.csv`). **First run: only 5 of 12 got the same verdict in all three languages, and 6 of 36 messages were on the wrong side of warn / no-warn — English was weakest.** The engine was then fixed (English advance-fee, PIN-to-receive, contacts and Aadhaar-on-WhatsApp patterns; Hindi APK pattern; Hinglish "nahi li jaati" negation) and advance-fee / personal-account payment weights were raised from 5 / 6 to 7, because paying before disbursal or to an individual is the core loan-scam step. After fixing: 12 / 12 consistent, 0 / 36 wrong side, no new false alarms on any other set. This set was used for fixing, so it is a regression test, not a blind result.
 

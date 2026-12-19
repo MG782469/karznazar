@@ -99,6 +99,15 @@ const HL_GIVE = [
   "bhejiye", "batana", "bhejna", "bolna", "likhna", "daalna", "share karna",
 ].sort((a, b) => b.length - a.length).join("|");
 
+// Necessity intent: "OTP dene ki zarurat hai", "OTP batana padega", "ओटीपी बताना
+// जरूरी है". Infinitive / oblique verb + a word of need, and no "nahi" after it.
+const HL_INF = ["bata", "bhej", "de", "suna", "bol", "likh", "daal", "dal", "share kar", "enter kar", "type kar", "send kar", "forward kar"]
+  .flatMap((st) => [`${st}na`, `${st}ne`, `${st} na`, `${st} ne`]).concat(["bataana", "bataane"])
+  .sort((a, b) => b.length - a.length).join("|");
+const HL_NEED = "zarurat|zaroorat|jarurat|jaroorat|zaroori|zaruri|jaruri|zarori|padega|padegi|padenge|padta|hoga|hogi|honge|chahiye|compulsory|mandatory|required|necessary";
+const HI_INF = "बताना|बताने|देना|देने|भेजना|भेजने|शेयर करना|शेयर करने|सुनाना|सुनाने|डालना|डालने|लिखना|लिखने";
+const HI_NEED = "जरूरी|ज़रूरी|ज़रूरत|जरूरत|आवश्यक|आवश्यकता|पड़ेगा|पड़ेगी|पड़ता|होगा|होगी|चाहिए|अनिवार्य";
+
 const PATTERN_RULES = [
   { id: "SECRET_REQUEST", re: /\b(share|send|tell|give|provide|forward|confirm|enter here)\b(?:[^\p{L}\p{N}.!?।]+[\p{L}\p{N}]+){0,3}?[^\p{L}\p{N}.!?।]+(otp|upi pin|pin|cvv|password)\b/u },
   { id: "SECRET_REQUEST", re: new RegExp(String.raw`\b(otp|upi pin|pin|cvv|password)\b(?:[^\p{L}\p{N}.!?।]+[\p{L}\p{N}]+){0,2}?[^\p{L}\p{N}.!?।]+(${HL_GIVE}|do)\b`, "u") },
@@ -114,12 +123,14 @@ const PATTERN_RULES = [
   { id: "SECRET_REQUEST", re: /(?<=(?:ओटीपी|पिन|पासवर्ड)[^.!?।]*?)(बस|सिर्फ़|सिर्फ|केवल|लेकिन)\s+(?:\S+\s+){0,2}?(मुझे|हमें|एजेंट को)\s+(?:\S+\s+){0,2}?(बता|भेज|दे)/u },
   // "Read out the OTP"
   { id: "SECRET_REQUEST", re: /\b(read out|read|say|bolo|bol do|padh ke sunao)\b(?:[^\p{L}\p{N}.!?।]+[\p{L}\p{N}]+){0,3}?[^\p{L}\p{N}.!?।]+(otp|upi pin|pin)\b/u },
+  { id: "SECRET_REQUEST", re: new RegExp(String.raw`\b(otp|upi pin|pin|cvv|password)\b(?:[^\p{L}\p{N}.!?।]+[\p{L}\p{N}]+){0,3}?[^\p{L}\p{N}.!?।]+(?:${HL_INF})\s+(?:ki\s+|ka\s+|ke\s+)?(?:${HL_NEED})\b(?!\s+(?:hi\s+)?(?:nahi|nahin|not)\b)`, "u") },
+  { id: "SECRET_REQUEST", re: new RegExp(String.raw`(ओटीपी|यूपीआई पिन|पिन|पासवर्ड|सीवीवी)(?:\s+[^\s।.!?]+){0,3}?\s+(?:${HI_INF})\s+(?:की\s+|का\s+)?(?:कोई\s+)?(?:${HI_NEED})(?!\s+नहीं)`, "u") },
   { id: "REMOTE_ACCESS", re: /\b(screen)\b(?:\W+[\p{L}\p{N}]+){0,2}?\W+(share|sharing|dikhao)\b/u },
-  { id: "SENSITIVE_CHAT", re: /\b(aadhaar|aadhar|pan card|pan|selfie)\b(?:\W+[\p{L}\p{N}]+){0,3}?\W+(bhejo|whatsapp karo|send|share|upload)\b/u },
-  { id: "SENSITIVE_CHAT", re: /(आधार|पैन|सेल्फी)(?:\s+\S+){0,2}?\s+(भेजें|भेजो|भेजिए|व्हाट्सऐप)/u },
-  { id: "ACCESS_CONTACTS", re: /\b(contacts?|contact list|gallery|photos|call logs?)\b(?:\W+[\p{L}\p{N}]+){0,2}?\W+(access|permission)\b(?:\W+[\p{L}]+){0,1}?\W+(do|de do|dijiye|dein|allow karo|give|grant)\b/u },
+  { id: "SENSITIVE_CHAT", re: /\b(aadhaar|aadhar|pan card|pan|selfie)\b(?:[^\p{L}\p{N}.!?।]+[\p{L}\p{N}]+){0,4}?[^\p{L}\p{N}.!?।]+(bhejo|bhej do|bhejna|bhejne|bhej dena|whatsapp karo|whatsapp karna|send|share|upload)\b/u },
+  { id: "SENSITIVE_CHAT", re: /(आधार|पैन|सेल्फी)(?:\s+[^\s।.!?]+){0,4}?\s+(भेजें|भेजो|भेजिए|भेजना|भेजने|भेज दें|व्हाट्सऐप|व्हाट्सएप)/u },
+  { id: "ACCESS_CONTACTS", re: /\b(contacts?|contact list|gallery|photos|call logs?)\b(?:\W+[\p{L}\p{N}]+){0,2}?\W+(access|permission)\b(?:\W+[\p{L}]+){0,1}?\W+(do|de do|dijiye|dein|dena|dene|de dena|allow karo|allow karna|give|grant)\b/u },
   { id: "ACCESS_CONTACTS", re: /\b(allow|give|grant)\b(?:\W+[\p{L}]+){0,3}?\W+access\W+to\W+(?:[\p{L}]+\W+){0,2}?(contacts|gallery|photos|call logs)\b/u },
-  { id: "ACCESS_CONTACTS", re: /(संपर्क|कॉन्टैक्ट|गैलरी)(?:\s+\S+){0,3}?\s+(अनुमति|एक्सेस)\s+(दें|दो|दीजिए)/u },
+  { id: "ACCESS_CONTACTS", re: /(संपर्क|कॉन्टैक्ट|गैलरी)(?:\s+\S+){0,3}?\s+(अनुमति|एक्सेस)\s+(दें|दो|दीजिए|देना|देने|दे दें)/u },
   { id: "APK_INSTALL", re: /apk(?:\s+\S+){0,2}?\s+(इंस्टॉल|डाउनलोड)/u },
   { id: "SENSITIVE_CHAT", re: /\b(send|share|upload|bhejo)\b(?:\W+[\p{L}]+){0,3}?\W+(aadhaar|aadhar|pan|selfie)\b(?:[^\p{L}\p{N}.!?।]+[\p{L}]+){0,6}?[^\p{L}\p{N}.!?।]+(whatsapp|telegram|chat)\b/u },
   { id: "APK_INSTALL", re: /\b(install|download)\b(?:\W+[\p{L}\p{N}]+){0,3}?\W+apk\b/u },
@@ -132,7 +143,7 @@ const PATTERN_RULES = [
   { id: "ADVANCE_FEE", re: /\b(fee|fees|charge)\s+pehle\b/u },
   { id: "ADVANCE_FEE", re: /(पहले|अग्रिम)(?:\s+\S+){0,2}?\s+(शुल्क|फीस|पैसे|पैसा)/u },
   // "pehle ₹499 jama karo" / "पहले ₹499 जमा करो": an amount to pay BEFORE the loan
-  { id: "ADVANCE_FEE", re: /\bpehle\b(?:\W+[\p{L}]+){0,2}?\W+[0-9][0-9,]*(?:\W+[\p{L}\p{N}]+){0,2}?\W+(jama|bhejo|bhej do|pay|transfer|deposit)\b/u },
+  { id: "ADVANCE_FEE", re: /\bpehle\b(?:\W+[\p{L}]+){0,2}?\W+[0-9][0-9,]*(?:\W+[\p{L}\p{N}]+){0,2}?\W+(jama|bhejo|bhej do|bhejna|bhejne|bharna|bharni|bharne|pay|transfer|deposit)\b/u },
   { id: "ADVANCE_FEE", re: /पहले(?:\s+\S+){0,2}?\s+₹?\s*[0-9][0-9,]*(?:\s+\S+){0,2}?\s+(जमा|भेजें|भेजो|भुगतान)/u },
   // English: "Pay ₹499 before the loan is released" / "deposit 999 to unlock funds"
   { id: "ADVANCE_FEE", re: /\b(pay|deposit|transfer|send)\b(?:\W+[\p{L}\p{N}]+){0,4}?\W+before\b(?:\W+[\p{L}]+){0,3}?\W+(loan|disbursal|disbursement|release|released|approval|credit|credited)\b/u },

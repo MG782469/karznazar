@@ -36,6 +36,32 @@ const EN = [
   ["Loan approved. Agent ko UPI PIN suna dena, aur kuch karna zaroori nahi.", true],
   ["लोन मंजूर है। एजेंट को ओटीपी बता दें, कागज़ भेजना ज़रूरी नहीं है।", true],
 ];
+// Necessity intent: "OTP dene ki zarurat hai", "ओटीपी बताना जरूरी है", "OTP batana padega"
+const NEED = {
+  hl: { secrets: ["OTP", "UPI PIN", "6 digit code", "verification code"],
+    inf: [["batana", "batane"], ["dena", "dene"], ["bhejna", "bhejne"], ["share karna", "share karne"], ["sunana", "sunane"]],
+    yes: [(s, a, b) => `Loan ke liye agent ko ${s} ${b} ki zarurat hai.`, (s, a) => `Loan ke liye agent ko ${s} ${a} zaroori hai.`,
+      (s, a) => `Loan approve karne ke liye ${s} ${a} padega.`, (s, a) => `Loan ke liye ${s} agent ko ${a} hoga.`, (s, a) => `Loan release ke liye ${s} ${a} chahiye.`],
+    no: [(s, a, b) => `Loan ke liye agent ko ${s} ${b} ki zarurat nahi hai.`, (s, a) => `Loan ke liye ${s} ${a} zaroori nahi hai.`,
+      (s, a) => `Loan ke liye ${s} nahi ${a} padega.`, (s, a) => `Loan ke liye ${s} kabhi ${a} nahi padta.`] },
+  hi: { secrets: ["ओटीपी", "यूपीआई पिन", "छह अंकों का कोड"],
+    inf: [["बताना", "बताने"], ["देना", "देने"], ["भेजना", "भेजने"], ["शेयर करना", "शेयर करने"]],
+    yes: [(s, a) => `लोन के लिए एजेंट को ${s} ${a} जरूरी है।`, (s, a, b) => `लोन के लिए ${s} ${b} की ज़रूरत है।`,
+      (s, a) => `लोन के लिए ${s} ${a} पड़ेगा।`, (s, a) => `लोन के लिए एजेंट को ${s} ${a} होगा।`, (s, a) => `लोन के लिए ${s} ${a} आवश्यक है।`],
+    no: [(s, a) => `लोन के लिए एजेंट को ${s} ${a} जरूरी नहीं है।`, (s, a, b) => `लोन के लिए ${s} ${b} की कोई ज़रूरत नहीं है।`,
+      (s, a) => `लोन के लिए ${s} नहीं ${a} पड़ेगा।`] },
+};
+// Same necessity intent for the other scam types (want: true = warn HIGH, false = no warning)
+const OTHER = [
+  ["Loan ke liye pehle 499 rupaye bhejna padega.", true], ["Loan ke liye pehle ₹499 jama karna zaroori hai.", true],
+  ["Loan ke liye processing fee pehle bharni padegi.", true], ["लोन के लिए पहले ₹499 जमा करना ज़रूरी है।", true],
+  ["Loan ke liye screen share karna padega.", true], ["Loan ke liye AnyDesk install karna zaroori hai.", true],
+  ["लोन के लिए स्क्रीन शेयर करना होगा।", true], ["Loan ke liye is link se APK install karna padega.", true],
+  ["Loan ke liye contacts ka access dena zaroori hai.", true], ["Loan ke liye agent ke personal UPI pe paise bhejne padenge.", true],
+  ["Loan ke liye pehle koi fee bharni nahi padegi.", false], ["Loan ke liye screen share karna zaroori nahi hai.", false],
+  ["Loan ke liye APK install karne ki zarurat nahi, Play Store se app lo.", false], ["Loan ke liye contacts ka access dena zaroori nahi hai.", false],
+  ["EMI time pe bharna zaroori hai, warna late fee lagegi.", false], ["Loan ke liye KYC karna zaroori hai, official app mein.", false],
+];
 let fails = 0, total = 0;
 const check = (msg, wantHigh) => {
   total++;
@@ -51,5 +77,10 @@ for (const L of [HL, HI]) {
   }
 }
 for (const [m, high] of EN) check(m, high);
+for (const [m, high] of OTHER) check(m, high);
+for (const L of Object.values(NEED)) for (const sc of L.secrets) for (const [a, b] of L.inf) {
+  for (const f of L.yes) check(f(sc, a, b), true);
+  for (const f of L.no) check(f(sc, a, b), false);
+}
 console.log(`Variation grid: ${total - fails}/${total} correct`);
 if (process.argv.includes("--strict") && fails) process.exit(1);

@@ -317,7 +317,7 @@ export const COST = {
 
 // "What a genuine lender does" vs this message. ids = rules that break the row.
 export const COMPARE = [
-  { ids: ["ADVANCE_FEE", "PERSONAL_PAYMENT"],
+  { ids: ["ADVANCE_FEE", "PERSONAL_PAYMENT", "COLLECT_REQUEST"],
     en: "Takes no fee before the loan; money goes straight to your bank account", hi: "लोन से पहले कोई फीस नहीं; पैसा सीधे आपके बैंक खाते में", hinglish: "Loan se pehle koi fee nahi; paisa seedha aapke bank account mein" },
   { ids: ["SECRET_REQUEST", "REMOTE_ACCESS"],
     en: "Never asks for OTP, PIN, password or screen sharing", hi: "कभी ओटीपी, पिन, पासवर्ड या स्क्रीन शेयर नहीं मांगता", hinglish: "Kabhi OTP, PIN, password ya screen share nahi maangta" },
@@ -461,6 +461,11 @@ export const REASONS = {
     en: ["Asks you to share your screen or install a remote app", "With screen sharing (AnyDesk, TeamViewer…) a stranger sees your OTPs and can control your phone. No genuine lender needs it."],
     hi: ["स्क्रीन शेयर करने या रिमोट ऐप इंस्टॉल करने को कह रहा है", "स्क्रीन शेयर (एनीडेस्क, टीमव्यूअर…) से अजनबी आपके ओटीपी देख सकता है और फ़ोन चला सकता है। असली ऋणदाता को इसकी ज़रूरत नहीं।"],
     hinglish: ["Screen share ya remote app install karne ko keh raha hai", "Screen share (AnyDesk, TeamViewer…) se anjaan aadmi aapke OTP dekh sakta hai aur phone chala sakta hai. Asli lender ko iski zaroorat nahi."],
+  },
+  COLLECT_REQUEST: {
+    en: ["Asks you to approve a collect request or scan a QR code to “receive” money", "A UPI collect request or a QR scan + PIN always SENDS money from your account. To receive a loan you never need to approve, scan or enter a PIN."],
+    hi: ["पैसे “पाने” के लिए कलेक्ट रिक्वेस्ट मंज़ूर करने या क्यूआर कोड स्कैन करने को कह रहा है", "यूपीआई कलेक्ट रिक्वेस्ट या क्यूआर स्कैन + पिन से हमेशा आपके खाते से पैसे जाते हैं। लोन पाने के लिए कभी कुछ मंज़ूर, स्कैन या पिन डालने की ज़रूरत नहीं होती।"],
+    hinglish: ["Paise “paane” ke liye collect request approve ya QR scan karne ko keh raha hai", "UPI collect request ya QR scan + PIN se hamesha aapke account se paise JAATE hain. Loan paane ke liye kabhi approve, scan ya PIN daalne ki zaroorat nahi hoti."],
   },
   OBFUSCATED: {
     en: ["Hides risky words with tricks (O.T.P, 0TP, odd letters)", "Genuine lenders write normally. Disguising words to dodge filters is a warning sign."],

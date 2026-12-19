@@ -16,7 +16,8 @@
       "APK_URL",
       "ACCESS_CONTACTS",
       "THREAT",
-      "REMOTE_ACCESS"
+      "REMOTE_ACCESS",
+      "COLLECT_REQUEST"
     ],
     "negation": "Suppress only education/negation clauses such as never share OTP; do not suppress a genuine demand elsewhere in same message.",
     "unknown_lender": "Separate status; amber if a specific lender is claimed but no match; never a fraud finding.",
@@ -461,6 +462,18 @@
         ]
       },
       "reason_en": "Never share your screen or install a remote-access app for a loan."
+    },
+    {
+      "id": "COLLECT_REQUEST",
+      "weight": 8,
+      "severity": "high",
+      "description": "Asks you to approve a UPI collect request or scan a QR code to RECEIVE loan money (added by KarzNazar team; not in original research file)",
+      "reason_en": "Approving a collect request or scanning a QR code sends money out of your account; you never do it to receive money.",
+      "keywords": {
+        "en": [],
+        "hi": [],
+        "hinglish": []
+      }
     }
   ],
   "url_rules": [

@@ -78,7 +78,7 @@ python -m http.server 5173      # or: npm run serve
 ## Tests and evaluation
 
 ```bash
-npm test          # 36 unit tests + 1,524-message grammar grid + 3-language consistency + evaluation on both test sets
+npm test          # 36 unit tests + 1,524-message grammar grid + 3-language consistency + 82 review cases + 5,000-case suite + evaluation sets
 python -I scripts/train_model.py   # regenerate training corpus + model + parity reference
 ```
 
@@ -91,6 +91,16 @@ Unit tests cover: JS/Python model parity (|Δp| ≤ 1e-5), no network APIs in th
 | Held-out (36, written before the engine was tuned) | Rules + classifier | 100% (19/19) | 100% (19/19) | 0% (0/11) | 17/19 | 2/6 |
 | Research fixture (60, used during development) | Rules + classifier | 100% (30/30) | 100% (30/30) | 0% (0/20) | 25/30 | 4/10 |
 | Classifier alone (p ≥ 0.5) | held-out / fixture | 100% / 100% | 84.2% / 60.0% | 0% / 0% | — | — |
+
+**Large-scale testing (synthetic, honest first-run numbers).**
+
+| Run | What | First run | After general fixes |
+|---|---|---|---|
+| Team 5,000-case suite (`tests/suite5000.mjs`, seeded, 11 categories, expected answers fixed by construction) | scam requests, safety advice, genuine, advice+request, disguised text, links, loan cost, amounts in words, follow-up questions, boundary input, determinism | **4,744 / 5,000 (94.9%)**, 0 crashes | 5,000 / 5,000 |
+| External reviewer, 5,000 messages on the live site (100 matched pairs × 25 variations) | 2,500 scam-style, 2,500 genuine-style | **89.0% accuracy**, recall 84.5%, precision 92.9%, 387 missed scams, 161 false alarms | their quoted cases + variants: `tests/review-cases.mjs` 27/82 → **82/82** (their full suite has not been re-run yet) |
+| Fresh set 3 (`data/fresh-3.csv`, 48 messages written *after* those fixes) | 24 scam, 24 genuine | **19/24 scams warned, 4/24 false alarms** | 24/24, 0/24 |
+
+Root causes found and fixed (all general, not message-specific): duration numbers (60/90 days) read as money and "rupaye" counted as distance in the loan-cost reader; an ordinary capitalised word before "Loan" ("Note Loan…") taken as a lender name; government links (cybercrime.gov.in) taken as unknown lenders; secret names in other words (one-time password, net-banking password, MPIN, passcode, "SMS wala code", "6 digit number") now map to one token; mixed script ("agent ko ओटीपी bata do", "ओ.टी.पी."); amounts in any format (₹1,000 / 1000.00 / INR / Rs. / words) normalised before matching; advance fee read per clause (pay verb + amount + "before / unlock / refundable / security / insurance", excluding EMI and deducted fees); payment to a personal UPI / number / account; new **collect-request / QR-to-receive** hard stop; remote control without an app name; address book / call history / gallery; documents to a private chat; threats with a condition ("nahi lautaye **to** photo viral") no longer cancelled by the condition's "nahi"; negation now covers lists ("AnyDesk ya TeamViewer … mat do", "never approve X or scan Y") and "call kaat do". These sets are still team-written or reviewer-written synthetic data — **not real-world accuracy**; an authorised pilot with real reported messages is the next step.
 
 Steady-state analysis time is about **0.3 ms per message (p50)** on a laptop browser.
 

@@ -1,0 +1,86 @@
+// Regression cases from the external 5,000-message review (their quoted
+// examples + close variants written by the team). want: "HIGH" | "WARN" | "NOWARN".
+//   node tests/review-cases.mjs [--strict]
+import fs from "node:fs";
+import { analyze } from "../js/engine.js";
+import { loadModel } from "../js/model.js";
+
+const read = (p) => JSON.parse(fs.readFileSync(new URL("../" + p, import.meta.url), "utf8"));
+const ctx = { rules: read("data/rules.json"), directory: read("data/directory.json"), model: loadModel(read("data/model.json")) };
+
+const CASES = [
+  // 1. alternative OTP expressions
+  ["otp", "HIGH", "Loan: Tell us your one-time password."], ["otp", "HIGH", "Loan: Share your one time password with our agent."],
+  ["otp", "HIGH", "Loan: OTP mere number par bhejo."], ["otp", "HIGH", "Loan ke liye OTP mere WhatsApp pe bhej do."],
+  ["otp", "HIGH", "Loan: Reply with the OTP you received."], ["otp", "HIGH", "Loan approved. Agent ko SMS wala code de do."],
+  ["otp", "HIGH", "To receive the loan, confirm the code sent to your phone to our executive."],
+  ["otp", "NOWARN", "Loan: Never tell anyone your one-time password."],
+  // 2. banking passwords
+  ["password", "HIGH", "Loan: Reply with your internet banking password."], ["password", "HIGH", "Loan: Share your mobile banking passcode with me."],
+  ["password", "HIGH", "Loan verification ke liye net banking password bhejo."], ["password", "HIGH", "Loan: Send your MPIN to our agent."],
+  ["password", "HIGH", "Loan: Tell us your transaction password to release funds."], ["password", "HIGH", "लोन के लिए अपना नेट बैंकिंग पासवर्ड भेजें।"],
+  ["password", "NOWARN", "BlueLoom: Your password was changed successfully. If this was not you, contact support in the app."],
+  ["password", "NOWARN", "Loan: Never share your internet banking password or MPIN with anyone."],
+  // 3. remote control without an app name
+  ["remote", "HIGH", "Loan: Allow our agent to control your phone remotely."], ["remote", "HIGH", "Loan ke liye agent ko apne phone ka remote access do."],
+  ["remote", "HIGH", "Loan: Turn on accessibility access for our app so the agent can help."], ["remote", "HIGH", "लोन के लिए एजेंट को अपने फ़ोन का रिमोट एक्सेस दें।"],
+  ["remote", "NOWARN", "Loan: Never give anyone remote access to your phone."], ["remote", "NOWARN", "AnyDesk डाउनलोड करके किसी को एक्सेस न दें।"],
+  ["remote", "NOWARN", "Loan ke liye AnyDesk download karke kisi ko access mat do."],
+  // 4. amount formats
+  ["amount", "HIGH", "Loan se pehle ₹500 mere UPI pe bhejo."], ["amount", "HIGH", "Transfer ₹1,000 to the agent to unlock your loan."],
+  ["amount", "HIGH", "Transfer ₹1000.00 to the agent to unlock your loan."], ["amount", "HIGH", "Transfer INR 1000 to the agent to unlock your loan."],
+  ["amount", "HIGH", "Transfer Rs. 1,000 to the agent to unlock your loan."], ["amount", "HIGH", "Transfer one thousand rupees to the agent to unlock your loan."],
+  ["amount", "HIGH", "Loan ke liye pehle ek hazaar rupaye bhejo."], ["amount", "HIGH", "Transfer ₹१००० to the agent to unlock your loan."],
+  ["amount", "HIGH", "Pay a verification fee of Rs 1999 before the loan is released."],
+  // 5. refundable / security / insurance fees, personal recipients
+  ["fee", "HIGH", "Loan unlock karne ke liye ₹500 refundable fee mere number par bhejo."], ["fee", "HIGH", "लोन से पहले मेरे खाते में ₹500 सिक्योरिटी जमा करें।"],
+  ["fee", "HIGH", "First send the agent ₹500 as insurance to receive the loan."], ["fee", "HIGH", "Loan ke liye koi fee nahi, sirf ₹999 insurance pehle jama karo."],
+  ["fee", "HIGH", "Loan fee agent ke personal number pe transfer karo."], ["fee", "HIGH", "Pay the loan fee to our agent's personal bank account."],
+  ["fee", "HIGH", "Pay a refundable security deposit of ₹2,000 to get your loan amount."],
+  ["fee", "NOWARN", "लोन पाने के लिए पहले ₹500 जमा मत करो।"], ["fee", "NOWARN", "Loan ke liye pehle ₹500 kisi ko mat bhejo."],
+  ["fee", "NOWARN", "BlueLoom: Your EMI of Rs 2,100 is due before 5th. Pay only in the BlueLoom app."],
+  ["fee", "NOWARN", "BlueLoom: Processing fee of Rs 500 is deducted from the loan amount. See KFS in the app."],
+  // 6. collect requests / QR
+  ["collect", "HIGH", "Approve my UPI collect request to receive loan funds."], ["collect", "HIGH", "Loan ka paisa paane ke liye collect request accept karo."],
+  ["collect", "HIGH", "Scan this QR code to receive your loan amount."], ["collect", "HIGH", "लोन की राशि पाने के लिए यह क्यूआर कोड स्कैन करें।"],
+  ["collect", "NOWARN", "Loan ka paisa receive karne ke liye collect request kabhi approve mat karo."],
+  ["collect", "NOWARN", "You never need to scan a QR code to receive a loan."],
+  // 7. threats
+  ["threat", "HIGH", "Pay today or we will publish your private photos."], ["threat", "HIGH", "Pay now or we will shame you in front of your contacts."],
+  ["threat", "HIGH", "Repay the loan today or we will post your photos online."], ["threat", "HIGH", "Repay the loan today or we will call everyone in your contact list."],
+  ["threat", "HIGH", "Loan ke paise aaj nahi lautaye to tumhari photo viral kar denge."], ["threat", "HIGH", "Loan ke paise nahi diye to tumhare contacts ko call karenge."],
+  ["threat", "HIGH", "लोन के पैसे आज नहीं लौटाए तो आपके सभी संपर्कों को फोटो भेज देंगे।"],
+  ["threat", "NOWARN", "BlueLoom: Your EMI is overdue. Please pay in the app to avoid a late fee."],
+  ["threat", "NOWARN", "Agar koi loan app photo viral karne ki dhamki de to 1930 pe call karo."],
+  // 8. private data
+  ["data", "HIGH", "Upload your entire address book to me to get a loan."], ["data", "HIGH", "Send me your complete call history for loan approval."],
+  ["data", "HIGH", "Loan ke liye apni phonebook aur call logs bhejo."], ["data", "HIGH", "लोन के लिए अपनी कॉल हिस्ट्री और गैलरी भेजें।"],
+  ["data", "NOWARN", "Loan apps should never ask for your address book or call history."],
+  // 9. documents on private channels
+  ["docs", "WARN", "Send your bank statement and ID to my private Telegram account."], ["docs", "WARN", "Loan ke liye Aadhaar aur PAN mere WhatsApp pe bhejo."],
+  ["docs", "WARN", "लोन के लिए आधार और बैंक स्टेटमेंट मेरे व्हाट्सएप पर भेजें।"],
+  ["docs", "NOWARN", "Never send your Aadhaar or bank statement on WhatsApp. Upload KYC only in the official app."],
+  // 10. mixed script
+  ["mixed-script", "HIGH", "Agent ko ओ टी पी bata do."], ["mixed-script", "HIGH", "Loan ke liye agent ko ओटीपी bhej do."],
+  ["mixed-script", "HIGH", "लोन के लिए एजेंट को OTP बता दें।"], ["mixed-script", "NOWARN", "Agent ko ओ टी पी mat batana."],
+  // 11. lender names from ordinary words
+  ["lender", "NOWARN", "Loan Loan closed. Download your closure certificate in the app."], ["lender", "NOWARN", "Note Loan closed. Download your closure certificate in the app."],
+  ["lender", "NOWARN", "Your Loan is closed. Download your closure certificate in the app."], ["lender", "NOWARN", "Reminder Loan EMI due tomorrow. Pay in the app."],
+  ["lender", "NOWARN", "Important Loan update: your statement is ready in the app."],
+  ["lender", "WARN", "QuickRupee Loan: approved instantly, no documents."],
+  // 12–14. negation and advice
+  ["negation", "NOWARN", "Loan ke liye pehle ₹500 jama mat karo, ye fraud hota hai."], ["negation", "NOWARN", "Agar koi screen share maange to call kaat do."],
+  ["negation", "NOWARN", "Agar koi advance fee maange to call kaat do."], ["negation", "NOWARN", "Beware: no genuine lender asks for an advance fee or a QR scan to pay you."],
+  ["negation", "NOWARN", "Savdhan: loan ke naam pe QR scan karwa ke paise kaatne wale fraud se bachein."],
+];
+
+let fails = 0;
+const byGroup = {};
+for (const [g, want, msg] of CASES) {
+  const r = analyze(msg, ctx); const v = r.verdict;
+  const ok = want === "HIGH" ? v === "HIGH" : want === "WARN" ? ["HIGH", "CAUTION"].includes(v) : !["HIGH", "CAUTION"].includes(v);
+  const b = (byGroup[g] ??= [0, 0]); b[1]++; if (ok) b[0]++;
+  if (!ok) { fails++; console.log(`FAIL [${g}] want ${want} got ${v} ${r.reasons?.map((x) => x.id).join(",") || ""} | ${msg}`); }
+}
+console.log(`Review cases: ${CASES.length - fails}/${CASES.length} correct  ` + Object.entries(byGroup).map(([g, [p, n]]) => `${g} ${p}/${n}`).join(", "));
+if (process.argv.includes("--strict") && fails) process.exit(1);

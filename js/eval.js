@@ -7,6 +7,7 @@ const SET_NOTES = {
   "data/test-messages.csv": "Research fixture, used during development.",
   "data/context-pairs.csv": "20 pairs: a dangerous instruction and the same words as safety advice. Used during development (the engine was fixed using these).",
   "data/language-triplets.csv": "12 situations, each written in English, Hindi and Hinglish. First run: only 5 of 12 got the same verdict in all three languages; the engine was then fixed using this set, so it is not blind.",
+  "data/fresh-3.csv": "48 new messages (24 scam, 24 genuine) written AFTER the fixes for the external 5,000-message review, so they were not used to tune those fixes. FIRST RUN (the honest number): 19 of 24 scams warned, 4 of 24 genuine wrongly warned. The 9 misses had 7 general causes (listed in the README), which were then fixed — so the numbers shown now are no longer blind.",
   "data/blind-2.csv": "20 new messages written after the third review and run once before any change. FIRST RUN (the honest number): 5 of 10 scams warned, 2 of 10 genuine wrongly warned. The engine was then fixed with general rules, so the numbers shown now are no longer blind.",
   "data/context-pairs-blind.csv": "10 new pairs written after development and run once. FIRST RUN (the honest number): 9 of 10 scams warned, 2 of 10 genuine wrongly warned. One miss (B01a, a \"6-digit code\" request) was later fixed, so the numbers shown now are no longer fully blind.",
 };
@@ -117,19 +118,29 @@ function runYours() {
   const ev = evaluate(rows, ctx, { useModel: true });
   const scams = ev.results.filter((r) => r.label === "scam"), legit = ev.results.filter((r) => r.label === "legit");
   const caught = scams.filter((r) => ACTIONABLE.has(r.verdict)).length, fa = legit.filter((r) => ACTIONABLE.has(r.verdict)).length;
+  const isWrong = (r) => (r.label === "scam" && !ACTIONABLE.has(r.verdict)) || (r.label === "legit" && ACTIONABLE.has(r.verdict));
+  const onlyWrong = $("#yourOnlyWrong")?.checked;
+  const shown = onlyWrong ? ev.results.filter(isWrong) : ev.results;
+  // Results file built on this device (no upload): every row, not just the visible ones.
+  const csvCell = (x) => `"${String(x).replace(/"/g, '""')}"`;
+  const csv = ["label,verdict,correct,reasons,message", ...ev.results.map((r) =>
+    [r.label, r.verdict, isWrong(r) ? "no" : "yes", r.reasons.join(" "), r.message].map(csvCell).join(","))].join("\n");
+  const dl = h("a", { class: "btn", download: "karznazar-results.csv", href: URL.createObjectURL(new Blob([csv], { type: "text/csv" })) }, "Download all results (CSV)");
   $("#yourOut").replaceChildren(
     h("div", { class: "kpis" },
       kpi("Scams warned", scams.length ? `${caught}/${scams.length}` : "—", "High risk or Needs checking"),
       kpi("Genuine wrongly warned", legit.length ? `${fa}/${legit.length}` : "—", "false alarms")),
+    h("p", { class: "note" }, `Showing ${shown.length} of ${ev.results.length} rows${onlyWrong ? " (only the wrong ones)" : " (all, no limit)"}. Wrong: ${ev.results.filter(isWrong).length}. `, dl),
     h("div", { class: "tbl-wrap" }, h("table", {},
       h("tr", {}, h("th", {}, "Your label"), h("th", {}, "Message"), h("th", {}, "Verdict"), h("th", {}, "Reasons")),
-      ev.results.map((r) => {
-        const wrong = (r.label === "scam" && !ACTIONABLE.has(r.verdict)) || (r.label === "legit" && ACTIONABLE.has(r.verdict));
+      shown.map((r) => {
+        const wrong = isWrong(r);
         return h("tr", { class: wrong ? "wrong" : null }, h("td", {}, r.label), h("td", {}, r.message),
           h("td", {}, h("span", { class: `pill ${r.verdict}` }, r.verdict.replace("_", " "))), h("td", {}, r.reasons.join(", ") || "—"));
       }))),
     h("p", { class: "note" }, "Red rows are ones the checker got wrong by your labels. Small samples are a smoke test, not a statistic."));
 }
 $("#yourRun").addEventListener("click", runYours);
+$("#yourOnlyWrong")?.addEventListener("change", () => { if ($("#yourOut").childElementCount) runYours(); });
 
 load().catch((e) => { $("#out").textContent = "Could not load evaluation: " + e.message; });

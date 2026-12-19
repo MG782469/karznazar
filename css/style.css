@@ -256,3 +256,4 @@ label.convo input { width: 20px; height: 20px; }
 .your-grid label { display: flex; flex-direction: column; gap: 6px; font-size: .9rem; }
 .your-grid textarea { width: 100%; font: inherit; padding: 8px; border-radius: 10px; border: 1px solid #c4ccd3; }
 .pill.NEED_INFO { background: #fff8e1; color: #6b4e00; }
+.pill-check{display:inline-flex;gap:.4rem;align-items:center;margin-left:.8rem;font-size:.9rem}

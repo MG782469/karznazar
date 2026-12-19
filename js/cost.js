@@ -50,7 +50,9 @@ export function loanCost(text) {
       for (const m of seg.matchAll(re)) words.push({ role, start: m.index, end: m.index + m[0].length });
     }
     for (const m of seg.matchAll(AMOUNT)) {
-      const abs = offset + m.index;
+      // Position of the DIGITS (the match may start with a space or "₹"), so a
+      // duration like "60 din" is recognised and skipped.
+      const abs = offset + m.index + m[0].indexOf(m[1]);
       if (durSpans.some(([a, b]) => abs >= a && abs < b)) continue;
       const after = seg.slice(m.index + m[0].length, m.index + m[0].length + 2);
       if (after.trimStart().startsWith("%")) continue;           // a rate, not an amount
@@ -58,7 +60,12 @@ export function loanCost(text) {
       if (digits.length >= 8 && !m[2]) continue;                 // phone-like number
       const n = toNumber(m[1], m[2]);
       if (n == null || n < 50) continue;                         // too small to be a loan figure
-      const a = m.index + (m[0].length - m[0].trimStart().length), b = m.index + m[0].trimEnd().length;
+      const a = m.index + (m[0].length - m[0].trimStart().length);
+      let b = m.index + m[0].trimEnd().length;
+      // A currency word after the number ("16400 rupaye milenge") is part of
+      // the amount, not distance to the role word.
+      const cur = seg.slice(b).match(/^\s*(?:rupaye|rupaiye|rupay|rupees?|rs\.?|inr|रुपये|रुपए|रूपये)(?![\p{L}])/u);
+      if (cur) b += cur[0].length;
       // Distance from the number's edge; on a tie the word AFTER wins
       // (Hindi/Hinglish put the verb last: "₹8,000 milenge").
       let best = null;

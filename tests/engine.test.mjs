@@ -92,7 +92,10 @@ test("empty and oversized input", () => {
   assert.equal(v("a".repeat(5000)).verdict, "TOO_LONG");
 });
 test("ML safety net catches a paraphrase no rule matches", () => {
-  const msg = "Loan chahiye? Pehle 2000 ka GST charge bharna padega phir amount aayega.";
+  // With an amount ("Pehle 2000 ka GST charge…") the clause-level fee rule now
+  // catches it on its own; without one, only the ML net does.
+  assert.equal(v("Loan chahiye? Pehle 2000 ka GST charge bharna padega phir amount aayega.").verdict, "HIGH");
+  const msg = "Loan chahiye? Pehle GST charge bharna padega phir amount aayega.";
   assert.equal(v(msg, { useModel: false }).verdict, "FEW_SIGNS");
   const r = v(msg);
   assert.equal(r.verdict, "CAUTION");

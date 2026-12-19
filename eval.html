@@ -40,6 +40,7 @@
       <button type="button" data-set="data/context-pairs-blind.csv" aria-pressed="false">Blind context pairs (20)</button>
       <button type="button" data-set="data/language-triplets.csv" aria-pressed="false">Same message, 3 languages (36)</button>
       <button type="button" data-set="data/blind-2.csv" aria-pressed="false">Blind set 2 (20)</button>
+      <button type="button" data-set="data/fresh-3.csv" aria-pressed="false">Fresh set 3 (48)</button>
     </div>
     <div class="seg" role="group" aria-label="Engine" id="modeSeg">
       <button type="button" data-mode="hybrid" aria-pressed="true">Rules + classifier</button>
@@ -57,6 +58,7 @@
           <textarea id="yourLegit" rows="6" spellcheck="false"></textarea></label>
       </div>
       <button type="button" class="btn primary" id="yourRun">Check my messages</button>
+      <label class="pill-check"><input type="checkbox" id="yourOnlyWrong"> Show only wrong rows</label>
       <div id="yourOut" aria-live="polite"></div>
     </section>
   </main>

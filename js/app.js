@@ -2,7 +2,8 @@
 // never as a link, never fetched. Only fixed official links are clickable.
 import { analyze, parseCsv } from "./engine.js";
 import { loadModel } from "./model.js";
-import { UI, UI2, REASONS, OFFICIAL_LINKS, DEMOS, COMPARE } from "./i18n.js";
+import { UI, UI2, REASONS, OFFICIAL_LINKS, DEMOS, COMPARE, COST } from "./i18n.js";
+import { loanCost } from "./cost.js";
 
 const $ = (s) => document.querySelector(s);
 let lang = localStorage.getItem("kn-lang") || "hinglish";
@@ -138,6 +139,30 @@ function highlighted(original, r) {
   return { nodes, count: ranges.length };
 }
 
+// ------------------------------------------------------- loan cost
+const inr = (n) => Math.round(n).toLocaleString("en-IN");
+function costPanel(c) {
+  const C = COST[lang];
+  const val = (n, extra) => n == null ? h("span", { class: "miss" }, C.missing) : `₹${inr(n)}${extra ? " " + extra : ""}`;
+  const rows = [
+    c.advertised != null ? [C.advertised, val(c.advertised)] : null,
+    c.feeTotal ? [C.fees, "− ₹" + inr(c.feeTotal)] : null,
+    [C.received, val(c.receivedValue, c.receivedFrom === "computed" ? C.computed : "")],
+    [C.repay, val(c.repay)],
+    [C.days, c.days ? C.daysUnit(c.days) : h("span", { class: "miss" }, C.missing)],
+    c.extra != null ? [C.extra, `₹${inr(c.extra)}`] : null,
+  ].filter(Boolean);
+  const kids = [h("h3", {}, "₹ " + C.title), h("div", { class: "tbl-wrap" }, h("table", { class: "cost" },
+    rows.map(([k, v], i) => h("tr", { class: i === rows.length - 1 && c.extra != null ? "total" : "" }, h("td", {}, k), h("td", { class: "num" }, v)))))];
+  if (c.status === "complete") {
+    kids.push(h("p", { class: "cost-say" }, C.say({ r: inr(c.receivedValue), p: inr(c.repay), x: inr(c.extra), pct: c.periodPct.toFixed(c.periodPct < 10 ? 1 : 0), d: c.days })));
+    if (c.yearPct && c.days < 365) kids.push(h("p", { class: "cost-year" }, C.year(inr(c.yearPct))));
+  } else kids.push(h("p", { class: "cost-say" }, C.partial));
+  if (c.hidden) kids.push(h("p", { class: "note" }, C.hidden(inr(c.hidden))));
+  kids.push(h("p", { class: "note" }, C.note));
+  return h("section", { class: "cost-box", "aria-label": C.title }, kids);
+}
+
 // ------------------------------------------------------- family share
 async function shareWithFamily(r) {
   const L = t(), M = UI2[lang];
@@ -196,6 +221,10 @@ function render(r) {
     box.push(h("p", { class: "safe-advice" }, "✓ " + L.safeAdvice + ": ",
       ...r.safeAdvice.map((s) => h("mark", { class: "ok" }, s.span))));
   }
+
+  // What the loan really costs (only when the message states amounts)
+  const c = r.original ? loanCost(r.original) : { status: "none" };
+  if (c.status !== "none") box.push(costPanel(c));
 
   // Genuine lender vs this message
   if (["HIGH", "CAUTION", "FEW_SIGNS"].includes(r.verdict)) {

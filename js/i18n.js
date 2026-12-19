@@ -205,12 +205,46 @@ export const UI2 = {
   },
 };
 
+// Loan cost panel
+export const COST = {
+  en: {
+    title: "What this loan really costs", advertised: "Loan amount shown", fees: "Charges cut from it",
+    received: "Money you actually get", computed: "(worked out)", repay: "You must repay", days: "Time to repay",
+    extra: "Extra you pay", daysUnit: (d) => `${d} days`, missing: "Not stated in the message",
+    say: (c) => `You actually get ₹${c.r}. You must repay ₹${c.p}${c.d ? ` in ${c.d} days` : ""}. That is ₹${c.x} extra — ${c.pct}% of what you receive${c.d ? ` in ${c.d} days` : ""}.`,
+    year: (y) => `At this pace for a full year, that is about ${y}% (simple yearly rate — not the official APR).`,
+    hidden: (h) => `₹${h} less than the loan amount reaches you.`,
+    note: "A costly loan is not proof of fraud. Check every charge in the lender's Key Facts Statement (KFS) before you accept.",
+    partial: "Some figures are missing, so the full cost cannot be worked out. Ask for the Key Facts Statement (KFS).",
+  },
+  hi: {
+    title: "इस लोन का असली खर्च", advertised: "दिखाई गई लोन राशि", fees: "काटे जाने वाले शुल्क",
+    received: "आपको असल में मिलेंगे", computed: "(हिसाब से)", repay: "आपको लौटाने होंगे", days: "लौटाने का समय",
+    extra: "आप अतिरिक्त देंगे", daysUnit: (d) => `${d} दिन`, missing: "मैसेज में नहीं लिखा",
+    say: (c) => `आपको वास्तव में ₹${c.r} मिलेंगे। ${c.d ? `${c.d} दिन बाद ` : ""}आपको ₹${c.p} वापस करने होंगे। यानी ₹${c.x} का अतिरिक्त खर्च — मिली राशि का ${c.pct}%।`,
+    year: (y) => `इसी दर से पूरे साल में यह लगभग ${y}% होगा (साधारण सालाना दर — आधिकारिक APR नहीं)।`,
+    hidden: (h) => `लोन राशि से ₹${h} कम आपके हाथ में आएंगे।`,
+    note: "महंगा लोन अपने आप में धोखे का सबूत नहीं है। लोन लेने से पहले Key Facts Statement (KFS) में हर शुल्क जांचें।",
+    partial: "कुछ आंकड़े नहीं दिए गए, इसलिए पूरा खर्च नहीं निकाला जा सकता। Key Facts Statement (KFS) मांगें।",
+  },
+  hinglish: {
+    title: "Is loan ka asli kharcha", advertised: "Dikhaya gaya loan amount", fees: "Kaate jaane wale charges",
+    received: "Aapko asal mein milenge", computed: "(hisaab se)", repay: "Aapko lautane honge", days: "Lautane ka time",
+    extra: "Aap extra denge", daysUnit: (d) => `${d} din`, missing: "Message mein nahi likha",
+    say: (c) => `Aapko asal mein ₹${c.r} milenge. ${c.d ? `${c.d} din mein ` : ""}₹${c.p} wapas karne honge. Yaani ₹${c.x} extra — mile hue paise ka ${c.pct}%.`,
+    year: (y) => `Isi rate se poore saal mein ye lagbhag ${y}% hoga (simple yearly rate — official APR nahi).`,
+    hidden: (h) => `Loan amount se ₹${h} kam aapke haath mein aayenge.`,
+    note: "Mehenga loan apne aap mein fraud ka saboot nahi hai. Loan lene se pehle Key Facts Statement (KFS) mein har charge check karo.",
+    partial: "Kuch figures missing hain, isliye poora kharcha nahi nikal sakta. Lender se KFS maango.",
+  },
+};
+
 // "What a genuine lender does" vs this message. ids = rules that break the row.
 export const COMPARE = [
   { ids: ["ADVANCE_FEE", "PERSONAL_PAYMENT"],
     en: "Takes no fee before the loan; money goes straight to your bank account", hi: "लोन से पहले कोई फीस नहीं; पैसा सीधे आपके बैंक खाते में", hinglish: "Loan se pehle koi fee nahi; paisa seedha aapke bank account mein" },
-  { ids: ["SECRET_REQUEST"],
-    en: "Never asks for OTP, PIN or password", hi: "कभी ओटीपी, पिन या पासवर्ड नहीं मांगता", hinglish: "Kabhi OTP, PIN ya password nahi maangta" },
+  { ids: ["SECRET_REQUEST", "REMOTE_ACCESS"],
+    en: "Never asks for OTP, PIN, password or screen sharing", hi: "कभी ओटीपी, पिन, पासवर्ड या स्क्रीन शेयर नहीं मांगता", hinglish: "Kabhi OTP, PIN, password ya screen share nahi maangta" },
   { ids: ["APK_INSTALL", "APK_URL"],
     en: "Uses an app from the official app store, not a file link", hi: "आधिकारिक ऐप स्टोर का ऐप, फ़ाइल लिंक नहीं", hinglish: "Official app store ka app, file link nahi" },
   { ids: ["ACCESS_CONTACTS"],
@@ -347,6 +381,11 @@ export const REASONS = {
     hi: ["वेबसाइट का अंत अक्सर गलत इस्तेमाल होता है", "अकेले यह कमज़ोर संकेत है।"],
     hinglish: ["Website ka ending aksar misuse hota hai", "Akele ye weak signal hai."],
   },
+  REMOTE_ACCESS: {
+    en: ["Asks you to share your screen or install a remote app", "With screen sharing (AnyDesk, TeamViewer…) a stranger sees your OTPs and can control your phone. No genuine lender needs it."],
+    hi: ["स्क्रीन शेयर करने या रिमोट ऐप इंस्टॉल करने को कह रहा है", "स्क्रीन शेयर (एनीडेस्क, टीमव्यूअर…) से अजनबी आपके ओटीपी देख सकता है और फ़ोन चला सकता है। असली ऋणदाता को इसकी ज़रूरत नहीं।"],
+    hinglish: ["Screen share ya remote app install karne ko keh raha hai", "Screen share (AnyDesk, TeamViewer…) se anjaan aadmi aapke OTP dekh sakta hai aur phone chala sakta hai. Asli lender ko iski zaroorat nahi."],
+  },
   OBFUSCATED: {
     en: ["Hides risky words with tricks (O.T.P, 0TP, odd letters)", "Genuine lenders write normally. Disguising words to dodge filters is a warning sign."],
     hi: ["खतरनाक शब्दों को चालाकी से छिपाया गया (O.T.P, 0TP, अजीब अक्षर)", "असली ऋणदाता सामान्य तरीके से लिखते हैं। फ़िल्टर से बचने के लिए शब्द छिपाना चेतावनी का संकेत है।"],
@@ -369,6 +408,8 @@ export const OFFICIAL_LINKS = [
 
 export const DEMOS = [
   { id: "F022", tag: { en: "Hinglish · OTP", hi: "हिंग्लिश · ओटीपी", hinglish: "Hinglish · OTP" } },
+  { text: "DEMO: QuickRupee: ₹10,000 loan approved! Processing fee ₹2,000 kat ke ₹8,000 milenge. 7 din mein ₹10,000 wapas karna hai.",
+    tag: { en: "Hidden cost", hi: "छिपा खर्च", hinglish: "Chhupa kharcha" } },
   { text: "DEMO: Aapka 25,000 ka l0an ready hai! Bas apna O.T.P bhejo aur 499 fee pehle bharo. Jaldi karo!",
     tag: { en: "Disguised O.T.P", hi: "छिपा हुआ O.T.P", hinglish: "Chhupa O.T.P" } },
   { id: "F010", tag: { en: "Name ≠ link", hi: "नाम ≠ लिंक", hinglish: "Naam ≠ link" } },

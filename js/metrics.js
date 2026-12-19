@@ -1,5 +1,5 @@
 // Evaluation helpers shared by the in-browser evaluation page and Node tests.
-import { analyze } from "./engine.js";
+import { analyze, normalizeText } from "./engine.js";
 
 export const ACTIONABLE = new Set(["HIGH", "CAUTION"]);
 
@@ -49,12 +49,27 @@ export function robustness(rows, ctx, { useModel, deobfuscate = true }) {
   return out;
 }
 
-export function evaluate(rows, ctx, { useModel }) {
+// Plain keyword baseline, the kind of detector most quick prototypes ship:
+// phrase lists only — no negation, no clause logic, no patterns, no
+// de-disguising, no links, no directory, no classifier. Used only to show
+// what the context layer adds.
+export function keywordBaseline(text, rules) {
+  const t0 = performance.now();
+  const norm = normalizeText(String(text || ""));
+  const hit = rules.text_rules.filter((r) => Object.values(r.keywords).flat().some((k) => norm.includes(k.toLowerCase())));
+  const score = hit.reduce((a, r) => a + r.weight, 0);
+  const hard = hit.some((r) => rules.scoring.hard_stop.includes(r.id));
+  const verdict = hard || score >= rules.thresholds.high_risk_min ? "HIGH" : score >= rules.thresholds.review_min ? "CAUTION" : "FEW_SIGNS";
+  return { verdict, score, ms: performance.now() - t0, reasons: hit.map((r) => ({ id: r.id })), ml: null };
+}
+
+export function evaluate(rows, ctx, { useModel, baseline = false }) {
+  const run = baseline ? (m) => keywordBaseline(m, ctx.rules) : (m) => analyze(m, ctx, { useModel });
   // Warm-up: the first call compiles every rule regex (one-off cold start),
   // so latency below is the steady-state per-message cost.
-  if (rows.length) analyze(rows[0].message, ctx, { useModel });
+  if (rows.length) run(rows[0].message);
   const results = rows.map((r) => {
-    const out = analyze(r.message, ctx, { useModel });
+    const out = run(r.message);
     return { ...r, verdict: out.verdict, score: out.score, ms: out.ms,
       reasons: out.reasons.map((x) => x.id), ml: out.ml };
   });

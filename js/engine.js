@@ -73,16 +73,24 @@ const NEGATION = [
 // Clause boundaries limit how far a negation reaches. Conditional connectors
 // ("nahi kiya TO photo viral", "pay OR we will…") start a new clause so a
 // threat is not mistaken for safety advice.
-const CLAUSE_SPLIT = /[.;!?।\n]|,|\bbut\b|\blekin\b|\bpar\b|\bto\b|\bwarna\b|\botherwise\b|\bor\b|लेकिन|परंतु|(?<![\p{L}\p{M}])(?:तो|वरना)(?![\p{L}\p{M}])/giu;
+const CLAUSE_SPLIT = /[.;!?।\n]|,|\bbut\b|\blekin\b|\bpar\b|(?<=\b(?:nahi|nahin|kiya|kiye|kari|kara|bhari|bhara|bhare|diya|di|kare|karoge|bharoge|doge|hua|hui|gaya|gayi|de)\s+)to\b|\bwarna\b|\botherwise\b|\bor\b|लेकिन|परंतु|(?<![\p{L}\p{M}])(?:तो|वरना)(?![\p{L}\p{M}])/giu;
 
 // Extra pattern rules: flexible word-window matches that fixed phrases miss.
 // Each is applied to normalized text; same negation policy as keywords.
 const PATTERN_RULES = [
   { id: "SECRET_REQUEST", re: /\b(share|send|tell|give|provide|forward|enter here)\b(?:\W+[\p{L}\p{N}]+){0,3}?\W+(otp|upi pin|pin|cvv|password)\b/u },
   { id: "SECRET_REQUEST", re: /\b(otp|upi pin|pin|cvv|password)\b(?:\W+[\p{L}\p{N}]+){0,2}?\W+(bhejo|batao|bata do|bhej do|share karo|de do|do)\b/u },
-  { id: "SECRET_REQUEST", re: /(ओटीपी|पिन|पासवर्ड|सीवीवी)(?:\s+\S+){0,2}?\s+(बताएं|बताइए|बताओ|भेजें|भेजो|भेजिए|दें|दीजिए)/u },
+  { id: "SECRET_REQUEST", re: /(ओटीपी|पिन|पासवर्ड|सीवीवी)(?:\s+\S+){0,2}?\s+(बताएं|बताइए|बताओ|भेजें|भेजो|भेजिए|दें|दीजिए|डालें|डालो)/u },
+  // A PIN is never needed to RECEIVE money: "loan paane ke liye UPI PIN daalo"
+  { id: "SECRET_REQUEST", re: /\b(receive|paane|pane|milne|lene|credit|disburse)\b(?:\W+[\p{L}\p{N}]+){0,4}?\W+(upi pin|pin|otp)\b/u },
+  { id: "SECRET_REQUEST", re: /\b(otp|upi pin|pin)\b(?:\W+[\p{L}\p{N}]+){0,2}?\W+(daalo|dalo|daaliye|daliye|enter karo|enter karein|likho)\b/u },
+  { id: "SECRET_REQUEST", re: /(पाने|मिलने|लेने)(?:\s+\S+){0,4}?\s+(यूपीआई पिन|पिन|ओटीपी)/u },
+  { id: "REMOTE_ACCESS", re: /\b(screen)\b(?:\W+[\p{L}\p{N}]+){0,2}?\W+(share|sharing|dikhao)\b/u },
   { id: "SENSITIVE_CHAT", re: /\b(aadhaar|aadhar|pan card|pan|selfie)\b(?:\W+[\p{L}\p{N}]+){0,3}?\W+(bhejo|whatsapp karo|send|share|upload)\b/u },
   { id: "SENSITIVE_CHAT", re: /(आधार|पैन|सेल्फी)(?:\s+\S+){0,2}?\s+(भेजें|भेजो|भेजिए|व्हाट्सऐप)/u },
+  { id: "ACCESS_CONTACTS", re: /\b(contacts?|contact list|gallery|photos|call logs?)\b(?:\W+[\p{L}\p{N}]+){0,2}?\W+(access|permission)\b(?:\W+[\p{L}]+){0,1}?\W+(do|de do|dijiye|dein|allow karo|give|grant)\b/u },
+  { id: "ACCESS_CONTACTS", re: /\b(allow|give|grant)\b(?:\W+[\p{L}]+){0,2}?\W+access\W+to\W+(?:[\p{L}]+\W+)?(contacts|gallery|photos|call logs)\b/u },
+  { id: "ACCESS_CONTACTS", re: /(संपर्क|कॉन्टैक्ट|गैलरी)(?:\s+\S+){0,3}?\s+(अनुमति|एक्सेस)\s+(दें|दो|दीजिए)/u },
   { id: "APK_INSTALL", re: /\b(install|download)\b(?:\W+[\p{L}\p{N}]+){0,3}?\W+apk\b/u },
   { id: "APK_INSTALL", re: /\bapk\b(?:\W+[\p{L}\p{N}]+){0,2}?\W+(install|download)\b/u },
   { id: "THREAT", re: /\b(photo|photos|pics)\b(?:\W+[\p{L}\p{N}]+){0,4}?\W+(viral|everyone|contact list|contacts|relatives)\b/u },
@@ -92,6 +100,9 @@ const PATTERN_RULES = [
   { id: "ADVANCE_FEE", re: /\b(processing fee|registration fee|file charge)\b(?:\W+[\p{L}\p{N}]+){0,2}?\W+(bhejo|jama karo|pay karo|first|pehle)\b/u },
   { id: "ADVANCE_FEE", re: /\b(fee|fees|charge)\s+pehle\b/u },
   { id: "ADVANCE_FEE", re: /(पहले|अग्रिम)(?:\s+\S+){0,2}?\s+(शुल्क|फीस|पैसे|पैसा)/u },
+  // "pehle ₹499 jama karo" / "पहले ₹499 जमा करो": an amount to pay BEFORE the loan
+  { id: "ADVANCE_FEE", re: /\bpehle\b(?:\W+[\p{L}]+){0,2}?\W+[0-9][0-9,]*(?:\W+[\p{L}\p{N}]+){0,2}?\W+(jama|bhejo|bhej do|pay|transfer|deposit)\b/u },
+  { id: "ADVANCE_FEE", re: /पहले(?:\s+\S+){0,2}?\s+₹?\s*[0-9][0-9,]*(?:\s+\S+){0,2}?\s+(जमा|भेजें|भेजो|भुगतान)/u },
   { id: "NO_ASSESSMENT", re: /\b(koi|bina)\s+documents?\b|\bdocuments?\s+nahi\b/u },
   { id: "URGENCY", re: /\b(limited period|aaj raat tak|turant|abhi apply)\b/u },
 ];
@@ -135,10 +146,20 @@ function clauseStart(text, idx) {
 }
 
 const NEG_RES = NEGATION.map((n) => buildKeywordRe(n, true));
+// Hindi/Hinglish often put the negation AFTER the object: "pehle fee mat dena",
+// "OTP kisi ko na batayein". Only a negation word directly followed by a verb
+// counts, so "OTP bhejo nahi to…" (a threat) is not read as advice.
+const POST_NEG = /^(?:\W+[\p{L}\p{N}]+){0,3}?\W+(mat|nahi|nahin|na|मत|न|नहीं)\s+(chahiye|lagta|hota|dena|do|dijiye|dein|bhejna|bhejo|bhejiye|karna|karo|karein|batana|batao|batayein|share|daalna|daalo|install|दें|दीजिए|देना|भेजें|भेजना|बताएं|बताना|करें|करना|डालें)(?![\p{L}])/u;
 function isNegated(text, matchIndex, matchText) {
   const before = text.slice(clauseStart(text, matchIndex), matchIndex);
-  const window = before.split(/\s+/).slice(-6).join(" ") + " " + matchText;
-  return NEG_RES.some((re) => re.test(window));
+  const window = before.split(/\s+/).slice(-8).join(" ") + " " + matchText;
+  if (NEG_RES.some((re) => re.test(window))) return true;
+  if (/\bno\s*$/.test(before)) return true; // "No processing fee is paid first"
+  // Describing a threat ("photo viral karne ki dhamki de to 1930 call karo") is not making one
+  if (/^(?:\W+[\p{L}]+){0,2}?\W+(?:ki\s+)?(?:dhamki\s+(?:de|mile|aaye|di jaye)\s+to|threatens?\s+you\W+(?:call|report)|धमकी\s+(?:दे|मिले)\s+तो)/u.test(text.slice(matchIndex + matchText.length))) return true;
+  const after = text.slice(matchIndex + matchText.length);
+  const end = after.search(/[.;!?।\n]|(?<=\b(?:nahi|nahin|kiya|kiye|kari|kara|bhari|bhara|bhare|diya|di|kare|karoge|bharoge|doge|hua|hui|gaya|gayi|de)\s+)to\b|\bwarna\b|(?<![\p{L}])तो(?![\p{L}])/u);
+  return POST_NEG.test(end < 0 ? after : after.slice(0, end));
 }
 
 export function matchTextRules(norm, rules) {
@@ -439,7 +460,7 @@ export function analyze(text, ctx, opts = {}) {
   if (verdict === "FEW_SIGNS" && (dir.status === "NOT_FOUND" || dir.status === "MISMATCH")) verdict = "CAUTION";
   // Safety net: no rule fired but the classifier finds the wording close to
   // scam-style training examples → "needs checking". ML alone never makes HIGH.
-  if (verdict === "FEW_SIGNS" && evidence.size === 0 && ml && ml.p >= ML_NET) {
+  if (verdict === "FEW_SIGNS" && evidence.size === 0 && negated.size === 0 && ml && ml.p >= ML_NET) {
     verdict = "CAUTION";
     evidence.set("ML_PATTERN", { id: "ML_PATTERN", kind: "model", span: `p=${ml.p.toFixed(2)}`, weight: 0 });
   }

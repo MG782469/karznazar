@@ -13,7 +13,15 @@ const model = existsSync(new URL("data/model.json", root)) ? loadModel(JSON.pars
 const verbose = process.argv.includes("--verbose");
 const f = (x) => (x == null ? "n/a" : (x * 100).toFixed(1) + "%");
 
-for (const set of ["test-messages.csv", "heldout-messages.csv"]) {
+const SETS = ["test-messages.csv", "heldout-messages.csv", "context-pairs.csv", "context-pairs-blind.csv"];
+console.log("\n=== Keyword baseline vs KarzNazar (actionable = High risk or Needs checking)");
+for (const set of SETS) {
+  const rows = parseCsv(read("data/" + set));
+  const b = evaluate(rows, { rules, directory, model }, { baseline: true });
+  const k = evaluate(rows, { rules, directory, model }, { useModel: !!model });
+  console.log(`  ${set.padEnd(26)} baseline: caught ${b.cm.TP}/${b.cm.TP + b.cm.FN}, false alarms ${b.cm.FP}/${b.cm.FP + b.cm.TN} | KarzNazar: caught ${k.cm.TP}/${k.cm.TP + k.cm.FN}, false alarms ${k.cm.FP}/${k.cm.FP + k.cm.TN}`);
+}
+for (const set of SETS) {
   const rows = parseCsv(read("data/" + set));
   for (const useModel of model ? [false, true] : [false]) {
     const ev = evaluate(rows, { rules, directory, model }, { useModel });

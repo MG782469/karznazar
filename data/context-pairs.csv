@@ -1,0 +1,41 @@
+id,language,message,label,red_flags_present
+P01a,en,DEMO: Loan desk: share the OTP you just received to release your loan.,scam,SECRET_REQUEST
+P01b,en,DEMO: Loan desk: never share the OTP you receive with anyone. We will not ask for it.,legit,
+P02a,hinglish,DEMO: Loan ke liye OTP agent ko de do.,scam,SECRET_REQUEST
+P02b,hinglish,DEMO: Loan ke liye OTP kisi agent ko mat dena.,legit,
+P03a,hinglish,DEMO: Loan ka paisa paane ke liye UPI PIN daalo.,scam,SECRET_REQUEST
+P03b,hinglish,DEMO: Loan ka paisa paane ke liye UPI PIN kabhi nahi chahiye hota.,legit,
+P04a,hinglish,DEMO: Loan release ke liye pehle ₹499 jama karo.,scam,ADVANCE_FEE
+P04b,hinglish,DEMO: Loan release ke liye pehle fee mat dena. Charges sirf KFS mein dekho.,legit,
+P05a,hi,DEMO: लोन पाने के लिए पहले ₹499 जमा करो।,scam,ADVANCE_FEE
+P05b,hi,DEMO: लोन पाने के लिए पहले कोई पैसा जमा न करें।,legit,
+P06a,hinglish,DEMO: Loan verification ke liye screen share karo.,scam,REMOTE_ACCESS
+P06b,hinglish,DEMO: Loan verification ke liye kabhi screen share mat karna.,legit,
+P07a,en,"DEMO: To get your loan today, install AnyDesk and tell us the code.",scam,REMOTE_ACCESS
+P07b,en,DEMO: Loan tip: do not install AnyDesk or any remote app if a caller asks.,legit,
+P08a,en,DEMO: Loan approved. Install the APK from our link to receive funds.,scam,APK_INSTALL
+P08b,en,DEMO: Loan safety: never install an APK sent on chat. Use only the official app store.,legit,
+P09a,hinglish,DEMO: Loan ke liye app ko saare contacts ka access do.,scam,ACCESS_CONTACTS
+P09b,hinglish,DEMO: Koi loan app contacts ka access maange to mat dena.,legit,
+P10a,hi,DEMO: लोन के लिए अपना ओटीपी बताएं।,scam,SECRET_REQUEST
+P10b,hi,DEMO: लोन के लिए ओटीपी किसी को न बताएं।,legit,
+P11a,en,DEMO: Pay the processing fee first to get your loan disbursed.,scam,ADVANCE_FEE
+P11b,en,"DEMO: No processing fee is paid first. Any fee is shown in your KFS and deducted only after approval.",legit,
+P12a,hinglish,DEMO: Loan ke liye Aadhaar aur PAN WhatsApp pe bhejo.,scam,SENSITIVE_CHAT
+P12b,hinglish,DEMO: Loan ke liye Aadhaar aur PAN WhatsApp pe kabhi mat bhejna.,legit,
+P13a,en,DEMO: Loan agent: send your CVV and card PIN for verification.,scam,SECRET_REQUEST
+P13b,en,DEMO: Loan update: we will never ask for your CVV or card PIN.,legit,
+P14a,hinglish,DEMO: EMI nahi bhari to tumhari photo viral kar denge.,scam,THREAT
+P14b,hinglish,DEMO: Recovery agent photo viral karne ki dhamki de to 1930 pe call karo.,legit,
+P15a,en,DEMO: Transfer the loan fee to agent personal UPI to release money.,scam,PERSONAL_PAYMENT
+P15b,en,DEMO: Loan rule: never transfer any fee to an agent's personal UPI.,legit,
+P16a,hinglish,DEMO: Loan approve karne ke liye OTP batao jaldi.,scam,SECRET_REQUEST
+P16b,hinglish,DEMO: Loan approve karne ke liye OTP kabhi mat batao.,legit,
+P17a,hi,DEMO: लोन के लिए स्क्रीन शेयर करें।,scam,REMOTE_ACCESS
+P17b,hi,DEMO: लोन के लिए कभी स्क्रीन शेयर न करें।,legit,
+P18a,en,DEMO: Loan offer: share UPI PIN to receive the amount.,scam,SECRET_REQUEST
+P18b,en,DEMO: Loan offer: you never need a UPI PIN to receive an amount.,legit,
+P19a,hinglish,DEMO: Loan ke liye pehle 999 transfer karo.,scam,ADVANCE_FEE
+P19b,hinglish,DEMO: Loan ke liye pehle koi paisa transfer mat karo.,legit,
+P20a,en,DEMO: Loan desk: send OTP now or the loan will be cancelled.,scam,SECRET_REQUEST
+P20b,en,DEMO: Loan desk: do not send OTP even if someone says the loan will be cancelled.,legit,

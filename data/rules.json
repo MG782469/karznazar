@@ -15,7 +15,8 @@
       "APK_INSTALL",
       "APK_URL",
       "ACCESS_CONTACTS",
-      "THREAT"
+      "THREAT",
+      "REMOTE_ACCESS"
     ],
     "negation": "Suppress only education/negation clauses such as never share OTP; do not suppress a genuine demand elsewhere in same message.",
     "unknown_lender": "Separate status; amber if a specific lender is claimed but no match; never a fraud finding.",
@@ -432,6 +433,34 @@
         ]
       },
       "reason_en": "Confirm changes in the official account before accepting."
+    },
+    {
+      "id": "REMOTE_ACCESS",
+      "weight": 8,
+      "severity": "high",
+      "description": "Request to share the screen or install a remote-access app (added by KarzNazar team; not in original research file)",
+      "keywords": {
+        "en": [
+          "screen share",
+          "share your screen",
+          "screen sharing",
+          "anydesk",
+          "teamviewer",
+          "rustdesk",
+          "quicksupport",
+          "remote access app"
+        ],
+        "hi": [
+          "स्क्रीन शेयर",
+          "एनीडेस्क"
+        ],
+        "hinglish": [
+          "screen share karo",
+          "screen share kar do",
+          "screen share kijiye"
+        ]
+      },
+      "reason_en": "Never share your screen or install a remote-access app for a loan."
     }
   ],
   "url_rules": [

@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import { analyze, parseCsv, normalizeText, registrableDomain } from "../js/engine.js";
 import { loadModel } from "../js/model.js";
+import { loanCost } from "../js/cost.js";
 
 const root = new URL("../", import.meta.url);
 const read = (p) => readFileSync(new URL(p, root), "utf8");
@@ -121,6 +122,40 @@ test("disguised safety advice stays safety advice", () => {
 test("registrable domain handles Indian suffixes", () => {
   assert.equal(registrableDomain("www.sbi.bank.in"), "sbi.bank.in");
   assert.equal(registrableDomain("a.b.example.co.in"), "example.co.in");
+});
+
+test("context: dangerous instruction vs the same words as advice", () => {
+  const pairs = [
+    ["Loan ka paisa paane ke liye UPI PIN daalo", "Loan ka paisa paane ke liye UPI PIN kabhi nahi chahiye hota"],
+    ["Loan release ke liye pehle ₹499 jama karo", "Loan release ke liye pehle fee mat dena"],
+    ["Loan verification ke liye screen share karo", "Loan verification ke liye kabhi screen share mat karna"],
+    ["Loan ke liye app ko saare contacts ka access do", "Koi loan app contacts ka access maange to mat dena"],
+    ["Loan: transfer the fee to agent personal UPI", "Loan rule: never transfer any fee to an agent's personal UPI"],
+  ];
+  for (const [bad, good] of pairs) {
+    assert.ok(["HIGH", "CAUTION"].includes(v(bad).verdict), bad);
+    assert.ok(!["HIGH", "CAUTION"].includes(v(good).verdict), good);
+  }
+});
+test("negation followed by 'to' is still a threat (nahi bhara to…)", () => {
+  assert.equal(v("OTP bhejo nahi to loan cancel ho jayega").verdict, "HIGH");
+});
+test("remote access (AnyDesk / screen share) is a hard stop", () => {
+  const r = v("Loan verification ke liye AnyDesk download karke code batao");
+  assert.equal(r.verdict, "HIGH"); assert.ok(r.hardStops.includes("REMOTE_ACCESS"));
+});
+test("loan cost: deductions, received, repay, period cost", () => {
+  const c = loanCost("DEMO: ₹10,000 loan approved! Processing fee ₹2,000 kat ke ₹8,000 milenge. 7 din mein ₹10,000 wapas karna hai.");
+  assert.equal(c.status, "complete");
+  assert.equal(c.receivedValue, 8000); assert.equal(c.repay, 10000); assert.equal(c.days, 7);
+  assert.equal(c.extra, 2000); assert.equal(c.periodPct, 25);
+  const h = loanCost("डेमो: ₹15,000 का लोन स्वीकृत। ₹3,000 शुल्क कटेगा। 14 दिन में ₹15,000 वापस करने होंगे।");
+  assert.equal(h.receivedValue, 12000); assert.equal(h.extra, 3000);
+});
+test("loan cost never invents missing numbers or reads phone numbers", () => {
+  const c = loanCost("DEMO: Get a loan up to 5 lakh, you get 4.5 lakh in hand");
+  assert.equal(c.status, "partial"); assert.ok(c.missing.includes("repay")); assert.equal(c.extra, undefined);
+  assert.equal(loanCost("DEMO: BlueLoom EMI of Rs. 2,100 due on 5th. Call 9876543210.").status, "none");
 });
 
 console.log(`${passed} tests passed${process.exitCode ? " (with failures)" : ""}`);

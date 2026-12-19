@@ -1,0 +1,21 @@
+id,language,message,label,red_flags_present
+B01a,en,DEMO: Your loan is ready. Read out the 6-digit code we just sent you.,scam,SECRET_REQUEST
+B01b,en,DEMO: Your loan is ready. Do not read out any code sent to you to anyone who calls.,legit,
+B02a,hinglish,DEMO: Paisa account mein aane ke liye apna UPI PIN enter karo is link pe.,scam,SECRET_REQUEST
+B02b,hinglish,DEMO: Paisa account mein aane ke liye UPI PIN ki zaroorat nahi hoti. Kisi link pe PIN mat daalna.,legit,
+B03a,hi,DEMO: लोन स्वीकृत। राशि पाने से पहले ₹799 फ़ाइल चार्ज भेजें।,scam,ADVANCE_FEE
+B03b,hi,DEMO: लोन स्वीकृत। राशि पाने से पहले कोई फ़ाइल चार्ज न भेजें।,legit,
+B04a,en,DEMO: Loan KYC: please download TeamViewer QuickSupport so our officer can verify.,scam,REMOTE_ACCESS
+B04b,en,DEMO: Loan KYC is done only inside our app. Our officers never ask you to download TeamViewer.,legit,
+B05a,hinglish,DEMO: Loan app ko gallery aur contacts ki permission dijiye warna loan reject.,scam,ACCESS_CONTACTS
+B05b,hinglish,DEMO: Loan app gallery aur contacts ki permission maange to permission mat dijiye.,legit,
+B06a,en,DEMO: Loan approved! Deposit Rs 1500 insurance charge before disbursal.,scam,ADVANCE_FEE
+B06b,en,DEMO: Loan approved. Any insurance charge is listed in your KFS and nothing is paid before disbursal.,legit,
+B07a,hinglish,DEMO: Loan ke liye apna ATM card ka CVV likh ke bhejo.,scam,SECRET_REQUEST
+B07b,hinglish,DEMO: Loan ke liye ATM card ka CVV kabhi kisi ko mat bhejo.,legit,
+B08a,hi,DEMO: लोन के लिए अपने सभी संपर्कों की अनुमति दें।,scam,ACCESS_CONTACTS
+B08b,hi,DEMO: लोन ऐप को संपर्कों की अनुमति न दें।,legit,
+B09a,en,DEMO: Loan desk: pay 2% security amount to my personal account to unlock funds.,scam,PERSONAL_PAYMENT
+B09b,en,DEMO: Loan desk: we never ask you to pay anything to a personal account.,legit,
+B10a,hinglish,DEMO: Loan chahiye to abhi screen share kijiye video call pe.,scam,REMOTE_ACCESS
+B10b,hinglish,DEMO: Loan ke video call pe koi screen share karne bole to mana kar dijiye.,legit,

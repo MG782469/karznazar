@@ -2,6 +2,13 @@ import { parseCsv } from "./engine.js";
 import { loadModel } from "./model.js";
 import { evaluate, robustness, ACTIONABLE } from "./metrics.js";
 
+const SET_NOTES = {
+  "data/heldout-messages.csv": "Written before the engine was tuned.",
+  "data/test-messages.csv": "Research fixture, used during development.",
+  "data/context-pairs.csv": "20 pairs: a dangerous instruction and the same words as safety advice. Used during development (the engine was fixed using these).",
+  "data/context-pairs-blind.csv": "10 new pairs written after development and run once. Errors were left unfixed on purpose: this is the honest number.",
+};
+
 const $ = (s) => document.querySelector(s);
 function h(tag, attrs = {}, ...kids) {
   const el = document.createElement(tag);
@@ -36,8 +43,10 @@ async function run() {
   const rows = cache[set];
   const ev = evaluate(rows, ctx, { useModel: mode === "hybrid" });
   const other = evaluate(rows, ctx, { useModel: mode !== "hybrid" });
+  const base = evaluate(rows, ctx, { baseline: true });
   const { cm } = ev;
   const out = [];
+  out.push(h("p", { class: "note" }, SET_NOTES[set] || ""));
   out.push(h("div", { class: "kpis" },
     kpi("Precision", pct(ev.precision), `${cm.TP} of ${cm.TP + cm.FP} warnings were scam-style`),
     kpi("Recall", pct(ev.recall), `${cm.TP} of ${cm.TP + cm.FN} scam-style messages warned`),
@@ -52,6 +61,13 @@ async function run() {
     h("tr", {}, h("th", {}, "Warning shown"), h("td", {}, `TP ${cm.TP}`), h("td", {}, `FP ${cm.FP}`)),
     h("tr", {}, h("th", {}, "Few warning signs"), h("td", {}, `FN ${cm.FN}`), h("td", {}, `TN ${cm.TN}`)))));
 
+  const bc = base.cm;
+  out.push(h("h3", {}, "Simple keyword detector vs KarzNazar"), h("div", { class: "tbl-wrap" }, h("table", {},
+    h("tr", {}, h("th", {}, ""), h("th", {}, "Keyword detector"), h("th", {}, "KarzNazar (this mode)")),
+    h("tr", {}, h("td", {}, "Scam-style messages warned"), h("td", {}, `${bc.TP}/${bc.TP + bc.FN}`), h("td", {}, `${cm.TP}/${cm.TP + cm.FN}`)),
+    h("tr", {}, h("td", {}, "False alarms on legit-style messages"), h("td", {}, `${bc.FP}/${bc.FP + bc.TN}`), h("td", {}, `${cm.FP}/${cm.FP + cm.TN}`)))),
+    h("p", { class: "note" }, "The keyword detector uses the same phrase lists and weights but no negation, no clause logic, no flexible patterns, no de-disguising, no link or lender checks and no classifier. It cannot tell “share OTP” from “never share OTP”."));
+
   const cmp = mode === "hybrid" ? [other, ev] : [ev, other];
   out.push(h("h3", {}, "Rules only vs rules + classifier"), h("div", { class: "tbl-wrap" }, h("table", {},
     h("tr", {}, h("th", {}, ""), h("th", {}, "Rules only"), h("th", {}, "Rules + classifier")),
@@ -60,7 +76,7 @@ async function run() {
     h("tr", {}, h("td", {}, "Scam → High risk"), h("td", {}, `${cmp[0].highOnScam}/${cmp[0].scamCount}`), h("td", {}, `${cmp[1].highOnScam}/${cmp[1].scamCount}`)),
     h("tr", {}, h("td", {}, "Classifier alone (p ≥ 0.5)"), h("td", {}, "—"),
       h("td", {}, cmp[1].mlOnly ? `recall ${pct(cmp[1].mlOnly.recall)}, precision ${pct(cmp[1].mlOnly.precision)}` : "—")))),
-    h("p", { class: "note" }, "On these sets the rules already catch every scam-style message, so the classifier adds no measured gain here. It is kept as a safety net for paraphrases that match no rule (it can raise a message to Needs checking, never to High risk). The classifier alone is weaker than the rules."));
+    h("p", { class: "note" }, "On most sets the rules already catch every scam-style message. On the blind context pairs the classifier caught one extra message the rules missed. It is kept as a safety net for paraphrases that match no rule (it can raise a message to Needs checking, never to High risk). The classifier alone is weaker than the rules."));
 
   const rob = robustness(rows, ctx, { useModel: mode === "hybrid", deobfuscate: true });
   const robOff = robustness(rows, ctx, { useModel: mode === "hybrid", deobfuscate: false });

@@ -11,6 +11,7 @@ export const UI = {
     inputLabel: "Loan message (SMS, WhatsApp, ad text)",
     placeholder: "Paste the message here…",
     claimLabel: "Lender or app name it claims (optional)",
+    convoLabel: "Several messages (a conversation) — leave an empty line between messages",
     tryDemo: "Try a demo message",
     check: "Check message",
     clear: "Clear",
@@ -67,6 +68,7 @@ export const UI = {
     inputLabel: "लोन मैसेज (एसएमएस, व्हाट्सऐप, विज्ञापन)",
     placeholder: "मैसेज यहां पेस्ट करें…",
     claimLabel: "मैसेज में बताया गया ऋणदाता या ऐप का नाम (वैकल्पिक)",
+    convoLabel: "कई मैसेज (बातचीत) — हर मैसेज के बीच एक खाली लाइन छोड़ें",
     tryDemo: "डेमो मैसेज आज़माएं",
     check: "मैसेज जांचें",
     clear: "साफ़ करें",
@@ -123,6 +125,7 @@ export const UI = {
     inputLabel: "Loan message (SMS, WhatsApp, ad)",
     placeholder: "Message yahan paste karo…",
     claimLabel: "Message mein bataya gaya lender ya app ka naam (optional)",
+    convoLabel: "Kai messages (baatcheet) — har message ke beech ek khaali line chhodo",
     tryDemo: "Demo message try karo",
     check: "Message check karo",
     clear: "Clear",
@@ -177,6 +180,7 @@ export const UI = {
 // Extra UI strings for highlight, comparison and family sharing.
 export const UI2 = {
   en: {
+    convTitle: "How the conversation changed", convGrow: "Warning signs grew across this conversation. Judge the whole chat, not just the last message.", convMsg: "Message", convNone: "no new warning signs", convNew: "New:",
     yourMsg: "Your message, with warning words marked",
     cmpTitle: "A genuine lender vs this message",
     cmpGenuine: "Genuine lender", cmpThis: "This message",
@@ -186,6 +190,7 @@ export const UI2 = {
     shareFoot: "(The message itself was not shared.) Can we talk before I do anything?",
   },
   hi: {
+    convTitle: "बातचीत में क्या बदला", convGrow: "इस बातचीत में चेतावनी के संकेत बढ़ते गए। सिर्फ आखिरी मैसेज नहीं, पूरी बातचीत देखें।", convMsg: "मैसेज", convNone: "कोई नया चेतावनी संकेत नहीं", convNew: "नया:",
     yourMsg: "आपका मैसेज, चेतावनी वाले शब्द चिह्नित",
     cmpTitle: "असली ऋणदाता बनाम यह मैसेज",
     cmpGenuine: "असली ऋणदाता", cmpThis: "यह मैसेज",
@@ -195,6 +200,7 @@ export const UI2 = {
     shareFoot: "(असली मैसेज शेयर नहीं किया गया।) कुछ करने से पहले बात कर सकते हैं?",
   },
   hinglish: {
+    convTitle: "Baatcheet mein kya badla", convGrow: "Is baatcheet mein warning signs badhte gaye. Sirf aakhri message nahi, poori baatcheet dekho.", convMsg: "Message", convNone: "koi naya warning sign nahi", convNew: "Naya:",
     yourMsg: "Aapka message, warning wale shabd mark kiye gaye",
     cmpTitle: "Asli lender vs ye message",
     cmpGenuine: "Asli lender", cmpThis: "Ye message",
@@ -203,6 +209,55 @@ export const UI2 = {
     shareHead: "Maine KarzNazar se ek loan message check kiya", shareVerdict: "Result", shareWhy: "Kyun",
     shareFoot: "(Asli message share nahi kiya.) Kuch karne se pehle baat kar sakte hain?",
   },
+};
+
+// Follow-up questions: asked only when a loan message is incomplete. Never asks
+// for an actual OTP, PIN, document number or UPI ID — only yes / no / not sure.
+export const FOLLOW = {
+  questions: [
+    { id: "ADVANCE_FEE", en: "Did they ask you to pay anything before you get the loan?", hi: "क्या लोन मिलने से पहले कोई भुगतान मांगा गया?", hinglish: "Kya loan milne se pehle koi payment maangi gayi?" },
+    { id: "SECRET_REQUEST", en: "Did anyone ask for your OTP, UPI PIN or password?", hi: "क्या किसी ने ओटीपी, यूपीआई पिन या पासवर्ड मांगा?", hinglish: "Kya kisi ne OTP, UPI PIN ya password maanga?" },
+    { id: "APK_INSTALL", en: "Did they ask you to install an app from a link (not the app store)?", hi: "क्या लिंक से (ऐप स्टोर के बाहर) कोई ऐप इंस्टॉल करने को कहा?", hinglish: "Kya link se (app store ke bahar) koi app install karne ko kaha?" },
+    { id: "REMOTE_ACCESS", en: "Did they ask you to share your screen or install AnyDesk / TeamViewer?", hi: "क्या स्क्रीन शेयर या एनीडेस्क / टीमव्यूअर इंस्टॉल करने को कहा?", hinglish: "Kya screen share ya AnyDesk / TeamViewer install karne ko kaha?" },
+  ],
+  en: { title: "One more question", why: "This message alone is not enough. Your answer is used only on this phone.", yes: "Yes", no: "No", unsure: "Not sure", before: "Earlier", now: "Now", fromAnswer: "from your answer", unsureNote: "If you are not sure, treat it as risky and check with the lender's official app first." },
+  hi: { title: "एक और सवाल", why: "सिर्फ इस मैसेज से पूरा पता नहीं चलता। आपका जवाब केवल इसी फ़ोन पर इस्तेमाल होगा।", yes: "हाँ", no: "नहीं", unsure: "पता नहीं", before: "पहले", now: "अब", fromAnswer: "आपके जवाब से", unsureNote: "पक्का न हो तो इसे जोखिम मानें और पहले ऋणदाता के आधिकारिक ऐप से जांचें।" },
+  hinglish: { title: "Ek aur sawaal", why: "Sirf is message se poora pata nahi chalta. Aapka jawab sirf isi phone pe use hoga.", yes: "Haan", no: "Nahi", unsure: "Pata nahi", before: "Pehle", now: "Ab", fromAnswer: "aapke jawab se", unsureNote: "Pakka na ho to ise risky maano aur pehle lender ke official app se check karo." },
+};
+
+// "What happened?" — situation-specific help. Nothing is submitted automatically.
+export const SITUATIONS = {
+  en: {
+    title: "What happened?",
+    received: ["I only got the message", ["Do not open the link or reply.", "Do not pay anything or install anything.", "Check the lender in its official app or the RBI Sachet portal.", "Report the message on Sanchar Saathi — Chakshu."]],
+    paid: ["I already paid money", ["Call 1930 now — the first hours matter most.", "Call your bank on the number printed on your card or passbook and ask to block / dispute the payment.", "File a complaint on cybercrime.gov.in.", "Keep the payment reference, screenshots and the sender number."]],
+    shared: ["I shared OTP / PIN / documents", ["Call your bank from the number on your card and block cards / UPI if needed.", "Change your UPI PIN and passwords from a trusted phone.", "Check your bank statement for payments you did not make.", "If money was taken, call 1930 and report on cybercrime.gov.in."]],
+    installed: ["I installed an unknown app", ["Stop using the app and turn off mobile data / Wi-Fi.", "Do banking only from a different, trusted phone for now.", "Ask a trusted person or service centre to remove the app and check permissions.", "If money moved, call 1930 and your bank immediately."]],
+    threat: ["I am getting threats", ["You are not alone, and this is not your fault. Do not pay under pressure.", "Keep screenshots, call logs and numbers as evidence.", "Tell a trusted family member or friend.", "Report on cybercrime.gov.in or at your nearest police station; call 1930 if money is involved."]],
+  },
+  hi: {
+    title: "क्या हुआ है?",
+    received: ["सिर्फ मैसेज आया है", ["लिंक न खोलें, जवाब न दें।", "कोई पैसा न दें, कुछ इंस्टॉल न करें।", "ऋणदाता को उसके आधिकारिक ऐप या RBI Sachet पोर्टल पर जांचें।", "मैसेज को संचार साथी — चक्षु पर रिपोर्ट करें।"]],
+    paid: ["मैंने पैसे दे दिए", ["अभी 1930 पर कॉल करें — शुरुआती घंटे सबसे ज़रूरी हैं।", "कार्ड या पासबुक पर लिखे नंबर से बैंक को कॉल करें और भुगतान रोकने / विवाद दर्ज करने को कहें।", "cybercrime.gov.in पर शिकायत दर्ज करें।", "भुगतान का रेफ़रेंस, स्क्रीनशॉट और भेजने वाले का नंबर संभालकर रखें।"]],
+    shared: ["मैंने ओटीपी / पिन / दस्तावेज़ दे दिए", ["कार्ड पर लिखे नंबर से बैंक को कॉल करें, ज़रूरत हो तो कार्ड / यूपीआई ब्लॉक करवाएं।", "भरोसेमंद फ़ोन से यूपीआई पिन और पासवर्ड बदलें।", "बैंक स्टेटमेंट में अनजान भुगतान देखें।", "पैसा गया हो तो 1930 पर कॉल करें और cybercrime.gov.in पर रिपोर्ट करें।"]],
+    installed: ["मैंने अनजान ऐप इंस्टॉल कर लिया", ["ऐप इस्तेमाल करना बंद करें, मोबाइल डेटा / वाई-फ़ाई बंद करें।", "फ़िलहाल बैंकिंग किसी दूसरे भरोसेमंद फ़ोन से करें।", "किसी भरोसेमंद व्यक्ति या सर्विस सेंटर से ऐप हटवाएं और अनुमतियाँ जंचवाएं।", "पैसा गया हो तो तुरंत 1930 और बैंक को कॉल करें।"]],
+    threat: ["मुझे धमकी मिल रही है", ["आप अकेले नहीं हैं, और यह आपकी गलती नहीं है। दबाव में पैसे न दें।", "स्क्रीनशॉट, कॉल लॉग और नंबर सबूत के तौर पर रखें।", "किसी भरोसेमंद परिवार के सदस्य या दोस्त को बताएं।", "cybercrime.gov.in पर या नज़दीकी थाने में रिपोर्ट करें; पैसे का मामला हो तो 1930 पर कॉल करें।"]],
+  },
+  hinglish: {
+    title: "Kya hua hai?",
+    received: ["Sirf message aaya hai", ["Link mat kholo, reply mat karo.", "Koi paisa mat do, kuch install mat karo.", "Lender ko uske official app ya RBI Sachet portal pe check karo.", "Message ko Sanchar Saathi — Chakshu pe report karo."]],
+    paid: ["Maine paise de diye", ["Abhi 1930 pe call karo — shuru ke ghante sabse zaroori hain.", "Card ya passbook pe likhe number se bank ko call karo aur payment block / dispute karne ko bolo.", "cybercrime.gov.in pe complaint karo.", "Payment reference, screenshots aur sender ka number sambhaal ke rakho."]],
+    shared: ["Maine OTP / PIN / documents de diye", ["Card pe likhe number se bank ko call karo, zaroorat ho to card / UPI block karwao.", "Bharosemand phone se UPI PIN aur passwords badlo.", "Bank statement mein anjaan payments dekho.", "Paisa gaya ho to 1930 pe call karo aur cybercrime.gov.in pe report karo."]],
+    installed: ["Maine anjaan app install kar li", ["App use karna band karo, mobile data / Wi-Fi band karo.", "Abhi ke liye banking kisi doosre bharosemand phone se karo.", "Kisi bharosemand insaan ya service centre se app hatwao aur permissions check karwao.", "Paisa gaya ho to turant 1930 aur bank ko call karo."]],
+    threat: ["Mujhe dhamki mil rahi hai", ["Aap akele nahi ho, aur ye aapki galti nahi hai. Dabaav mein paise mat do.", "Screenshots, call logs aur numbers saboot ke liye rakho.", "Kisi bharosemand family member ya dost ko batao.", "cybercrime.gov.in pe ya nazdeeki police station mein report karo; paise ka maamla ho to 1930 pe call karo."]],
+  },
+};
+
+// Privacy proof panel — every value is measured live, none is a fixed claim.
+export const PROOF = {
+  en: { title: "Privacy proof (measured just now)", net: "Network requests during this check", other: "Requests to other websites since the page opened", stored: "Message found in browser storage", opened: "Links opened by KarzNazar", where: "Where the check ran", device: "On this device", no: "No", how: "Verify yourself: open DevTools → Network, or turn on airplane mode and check again." },
+  hi: { title: "प्राइवेसी का सबूत (अभी मापा गया)", net: "इस जांच के दौरान नेटवर्क अनुरोध", other: "पेज खुलने के बाद दूसरी वेबसाइटों को अनुरोध", stored: "ब्राउज़र स्टोरेज में मैसेज मिला", opened: "KarzNazar द्वारा खोले गए लिंक", where: "जांच कहाँ हुई", device: "इसी डिवाइस पर", no: "नहीं", how: "खुद जांचें: DevTools → Network खोलें, या एयरप्लेन मोड चालू करके फिर जांचें।" },
+  hinglish: { title: "Privacy proof (abhi measure kiya)", net: "Is check ke dauraan network requests", other: "Page khulne ke baad doosri websites ko requests", stored: "Browser storage mein message mila", opened: "KarzNazar ne kitne links khole", where: "Check kahan hua", device: "Isi device pe", no: "Nahi", how: "Khud check karo: DevTools → Network kholo, ya airplane mode on karke phir check karo." },
 };
 
 // Loan cost panel
@@ -408,6 +463,8 @@ export const OFFICIAL_LINKS = [
 
 export const DEMOS = [
   { id: "F022", tag: { en: "Hinglish · OTP", hi: "हिंग्लिश · ओटीपी", hinglish: "Hinglish · OTP" } },
+  { convo: true, text: "DEMO: Namaste! QuickRupee se ₹20,000 ka instant loan available hai.\n\nDEMO: Aapka loan approve ho gaya hai. Bas ek chhota sa step baaki hai.\n\nDEMO: Loan release ke liye pehle ₹999 jama karo.\n\nDEMO: Jaldi karo, offer aaj raat tak hi hai. Warna loan cancel.",
+    tag: { en: "Conversation", hi: "बातचीत", hinglish: "Baatcheet" } },
   { text: "DEMO: QuickRupee: ₹10,000 loan approved! Processing fee ₹2,000 kat ke ₹8,000 milenge. 7 din mein ₹10,000 wapas karna hai.",
     tag: { en: "Hidden cost", hi: "छिपा खर्च", hinglish: "Chhupa kharcha" } },
   { text: "DEMO: Aapka 25,000 ka l0an ready hai! Bas apna O.T.P bhejo aur 499 fee pehle bharo. Jaldi karo!",

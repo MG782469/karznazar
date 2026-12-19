@@ -1,6 +1,6 @@
 // Offline support: precaches ONLY the app's own static files.
 // It never caches or requests anything derived from user input.
-const VERSION = "kn-v5";
+const VERSION = "kn-v6";
 const ASSETS = [
   "./", "index.html", "eval.html", "manifest.webmanifest", "icons/icon.svg", "css/style.css",
   "practice.html", "partner.html", "css/partner.css",
@@ -50,7 +50,7 @@ self.addEventListener("fetch", (e) => {
   // Network-first for the app's own files (always fresh when online),
   // falling back to the precached copy when offline.
   e.respondWith(
-    fetch(e.request)
+    fetch(e.request, { cache: "no-cache" }) // revalidate, so HTML and JS never mix versions
       .then((res) => {
         if (res.ok && ASSETS.some((a) => url.pathname.endsWith(a.replace("./", "/")))) {
           const copy = res.clone();

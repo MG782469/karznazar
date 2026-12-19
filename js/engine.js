@@ -414,6 +414,11 @@ export function analyze(text, ctx, opts = {}) {
 
   const evidence = new Map();
   for (const [id, h] of hits) evidence.set(id, { id, kind: "text", span: h.span, weight: weights[id], disguised: disguised.includes(id) });
+  // Answers to follow-up questions ("Was money asked before the loan?" → yes).
+  // The user's own yes/no is evidence, never a guess by the engine.
+  for (const id of opts.answers || []) {
+    if (weights[id] != null && !evidence.has(id)) evidence.set(id, { id, kind: "answer", span: "", weight: weights[id] });
+  }
   if (disguised.length) {
     evidence.set("OBFUSCATED", { id: "OBFUSCATED", kind: "text", span: disguised.map((id) => hits.get(id).span).join(", "), weight: 2 });
   }

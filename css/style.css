@@ -204,3 +204,32 @@ table.cost tr.total td { border-top: 2px solid #2f5d7c; color: var(--high); font
 .cost-say { font-weight: 650; margin: 10px 0 4px; }
 .cost-year { margin: 0 0 6px; color: var(--high); font-weight: 650; }
 .miss { color: var(--muted); font-weight: 400; font-style: italic; }
+
+/* follow-up, rescan, situations, privacy proof */
+.follow { margin-top: 14px; padding: 14px; border: 2px dashed var(--saffron); border-radius: 12px; background: #fff8ee; }
+.f-title { font-weight: 800; margin: 0; color: #8a4b00; }
+.f-q { font-size: 1.05rem; font-weight: 650; margin: 6px 0 2px; }
+.follow .q-actions .btn { min-width: 90px; min-height: 44px; }
+.rescan { margin: 8px 0 0; padding: 8px 12px; border-radius: 10px; background: #fff3e0; font-size: .95rem; }
+.tabs.sit { flex-wrap: wrap; }
+.tabs.sit button { flex: 1 1 45%; min-height: 44px; }
+.proof { margin-top: 16px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: #f7faf8; }
+.proof h3 { margin-top: 0; }
+.proof dl { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; margin: 0; font-size: .9rem; }
+.proof dd { margin: 0; font-weight: 700; text-align: right; }
+.proof dd.good { color: var(--ok); }
+.proof dd.bad { color: var(--high); }
+
+/* conversation timeline */
+label.convo { display: flex; gap: 8px; align-items: center; font-weight: 500; font-size: .9rem; margin: 6px 0 10px; }
+label.convo input { width: 20px; height: 20px; }
+.timeline ol { list-style: none; padding: 0; margin: 0; border-left: 3px solid var(--line); }
+.timeline li { position: relative; padding: 6px 0 10px 16px; }
+.timeline li::before { content: ""; position: absolute; left: -8px; top: 10px; width: 13px; height: 13px; border-radius: 50%; background: #9aa9b5; border: 2px solid #fff; }
+.timeline li.t-HIGH::before { background: var(--high); }
+.timeline li.t-CAUTION::before { background: var(--caution); }
+.t-head { margin: 0; font-weight: 700; font-size: .85rem; }
+.t-text { margin: 2px 0; font-size: .88rem; color: #46525c; word-break: break-word; }
+.t-new { margin: 0; font-size: .82rem; font-weight: 650; color: var(--high); }
+.t-grow { font-weight: 700; color: var(--high); background: var(--high-bg); padding: 8px 12px; border-radius: 10px; }
+.t-none { margin: 0; font-size: .82rem; color: var(--muted); }

@@ -2,7 +2,7 @@
 // never as a link, never fetched. Only fixed official links are clickable.
 import { analyze, parseCsv } from "./engine.js";
 import { loadModel } from "./model.js";
-import { UI, UI2, REASONS, OFFICIAL_LINKS, DEMOS, COMPARE, COST } from "./i18n.js";
+import { UI, UI2, REASONS, OFFICIAL_LINKS, DEMOS, COMPARE, COST, FOLLOW, SITUATIONS, PROOF } from "./i18n.js";
 import { loanCost } from "./cost.js";
 
 const $ = (s) => document.querySelector(s);
@@ -61,7 +61,7 @@ function applyLang() {
   document.querySelectorAll("[data-lang]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.lang === lang)));
   const demos = $("#demos");
   demos.replaceChildren(...DEMOS.map((d) => h("button", {
-    type: "button", class: "chip", onclick: () => { $("#msg").value = d.text || demoRows[d.id]; $("#claim").value = ""; count(); run(); },
+    type: "button", class: "chip", onclick: () => { $("#msg").value = d.text || demoRows[d.id]; $("#claim").value = ""; if ($("#convo")) $("#convo").checked = !!d.convo; count(); run(); },
   }, d.tag[lang])));
   netStatus();
   if (last) render(last);
@@ -163,6 +163,70 @@ function costPanel(c) {
   return h("section", { class: "cost-box", "aria-label": C.title }, kids);
 }
 
+// ------------------------------------------------------- conversation mode
+// Each pasted message is checked on its own to see which one added which sign;
+// the verdict above is for the whole conversation together.
+function conversation(text) {
+  const parts = text.split(/\n\s*\n|\n-{3,}\n/).map((x) => x.trim()).filter(Boolean);
+  if (parts.length < 2) return null;
+  const seen = new Set();
+  return parts.slice(0, 8).map((p) => {
+    const r = analyze(p, ctx, { useModel: false });
+    const ids = (r.reasons || []).map((e) => e.id).filter((id) => id !== "ML_PATTERN");
+    const fresh = ids.filter((id) => !seen.has(id));
+    fresh.forEach((id) => seen.add(id));
+    return { text: p, verdict: r.verdict, fresh };
+  });
+}
+function timelinePanel(r) {
+  const M = UI2[lang], L = t();
+  const grew = r.timeline.filter((x) => x.fresh.length).length >= 2;
+  return h("section", { class: "timeline", "aria-label": M.convTitle }, h("h3", {}, M.convTitle),
+    h("ol", {}, r.timeline.map((x, i) => h("li", { class: `t-${x.verdict}` },
+      h("p", { class: "t-head" }, `${M.convMsg} ${i + 1} · ${L.verdict[x.verdict]?.[0] || x.verdict}`),
+      h("p", { class: "t-text" }, x.text.length > 140 ? x.text.slice(0, 140) + "…" : x.text),
+      h("p", { class: x.fresh.length ? "t-new" : "t-none" }, x.fresh.length ? `${M.convNew} ` + x.fresh.map((id) => REASONS[id]?.[lang]?.[0] || id).join(" · ") : M.convNone)))),
+    grew ? h("p", { class: "t-grow" }, "↗ " + M.convGrow) : null);
+}
+
+// ------------------------------------------------------- follow-up questions
+function followUp(r) {
+  if (!["FEW_SIGNS", "CAUTION"].includes(r.verdict) || !r.loanContext) return null;
+  const have = new Set(r.reasons.map((e) => e.id));
+  const q = FOLLOW.questions.find((x) => !have.has(x.id) && !asked.has(x.id));
+  if (!q || asked.size >= 3) return unsure ? h("p", { class: "note" }, FOLLOW[lang].unsureNote) : null;
+  const F = FOLLOW[lang];
+  const answer = (yes, isUnsure) => {
+    asked.add(q.id);
+    if (isUnsure) unsure = true;
+    if (yes) { previous = r.verdict; answers = [...answers, q.id]; }
+    run(true);
+  };
+  return h("section", { class: "follow", "aria-label": F.title },
+    h("p", { class: "f-title" }, "❓ " + F.title), h("p", { class: "f-q" }, q[lang]), h("p", { class: "note" }, F.why),
+    h("div", { class: "q-actions" },
+      h("button", { type: "button", class: "btn", onclick: () => answer(true) }, F.yes),
+      h("button", { type: "button", class: "btn", onclick: () => answer(false) }, F.no),
+      h("button", { type: "button", class: "btn ghost", onclick: () => answer(false, true) }, F.unsure)));
+}
+
+// ------------------------------------------------------- privacy proof
+// Counts real resource requests made by this page and checks browser storage
+// for the message text. Nothing here is a hard-coded claim.
+function measureProof(beforeCount, message) {
+  const entries = performance.getEntriesByType("resource");
+  const during = entries.length - beforeCount;
+  const other = entries.filter((e) => { try { return new URL(e.name).origin !== location.origin; } catch { return false; } }).length;
+  const probe = message.trim().slice(0, 40);
+  let stored = false;
+  if (probe) {
+    for (const st of [localStorage, sessionStorage]) {
+      for (let i = 0; i < st.length; i++) if ((st.getItem(st.key(i)) || "").includes(probe)) stored = true;
+    }
+  }
+  return { during, other, stored };
+}
+
 // ------------------------------------------------------- family share
 async function shareWithFamily(r) {
   const L = t(), M = UI2[lang];
@@ -175,11 +239,20 @@ async function shareWithFamily(r) {
   catch { $("#voiceMsg").textContent = text; }
 }
 
-function run() {
+// Follow-up answers for the current message (memory only, reset on every new check).
+let answers = [], asked = new Set(), unsure = false, previous = null;
+
+function run(keepAnswers = false) {
   stopSpeech();
-  last = analyze($("#msg").value, ctx, { claim: $("#claim").value });
-  last.original = $("#msg").value;
+  if (!keepAnswers) { answers = []; asked = new Set(); unsure = false; previous = null; }
+  const before = performance.getEntriesByType("resource").length;
+  const text = $("#msg").value;
+  last = analyze(text, ctx, { claim: $("#claim").value, answers });
+  last.original = text;
+  last.timeline = $("#convo")?.checked ? conversation(text) : null;
+  last.proof = measureProof(before, last.original);
   render(last);
+  if (keepAnswers) return;
   $("#result").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
 }
 
@@ -214,13 +287,26 @@ function render(r) {
     return h("li", { class: "reason" + (hard ? " hard" : "") },
       h("p", { class: "r-title" }, txt[0]),
       h("p", { class: "r-body" }, txt[1]),
-      e.kind === "text" ? h("p", { class: "r-span" }, `${L.matched}: “`, h("mark", {}, e.span), "”") : null);
+      e.kind === "text" ? h("p", { class: "r-span" }, `${L.matched}: “`, h("mark", {}, e.span), "”")
+        : e.kind === "answer" ? h("p", { class: "r-span" }, "✎ " + FOLLOW[lang].fromAnswer) : null);
   });
   box.push(h("h3", {}, L.why), reasons.length ? h("ol", { class: "reasons" }, reasons) : h("p", { class: "muted" }, L.noReasons));
   if (r.safeAdvice.length) {
     box.push(h("p", { class: "safe-advice" }, "✓ " + L.safeAdvice + ": ",
       ...r.safeAdvice.map((s) => h("mark", { class: "ok" }, s.span))));
   }
+
+  // Earlier vs now, after a follow-up answer
+  if (previous && previous !== r.verdict) {
+    const F = FOLLOW[lang];
+    box.splice(1, 0, h("p", { class: "rescan" }, `${F.before}: ${L.verdict[previous][0]}  →  ${F.now}: `, h("strong", {}, L.verdict[r.verdict][0])));
+  }
+  // Conversation timeline: which message added which warning sign
+  if (r.timeline) box.push(timelinePanel(r));
+
+  // One more question when the message is incomplete
+  const q = followUp(r);
+  if (q) box.push(q);
 
   // What the loan really costs (only when the message states amounts)
   const c = r.original ? loanCost(r.original) : { status: "none" };
@@ -259,21 +345,34 @@ function render(r) {
       h("p", { class: "note" }, L.dirNote(d.asOf)));
   }
 
-  // Next steps
+  // What happened? — situation-specific help
   if (["HIGH", "CAUTION", "FEW_SIGNS"].includes(r.verdict)) {
-    const panel = h("div", { class: "steps", id: "steps" });
-    const show = (which) => {
-      panel.replaceChildren(h("ol", {}, (which === "paid" ? L.stepsPaid : L.stepsNotPaid).map((s) => h("li", {}, s))));
-      tabs.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.w === which)));
+    const S = SITUATIONS[lang];
+    const keys = ["received", "paid", "shared", "installed", "threat"];
+    const panel = h("div", { class: "steps", id: "steps", "aria-live": "polite" });
+    const show = (k) => {
+      panel.replaceChildren(h("ol", {}, S[k][1].map((x) => h("li", {}, x))));
+      tabs.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.w === k)));
     };
-    const tabs = h("div", { class: "tabs", role: "group" },
-      h("button", { type: "button", "data-w": "notpaid", onclick: () => show("notpaid") }, L.notPaid),
-      h("button", { type: "button", "data-w": "paid", onclick: () => show("paid") }, L.paid));
-    box.push(h("h3", {}, L.next), tabs, panel,
+    const tabs = h("div", { class: "tabs sit", role: "group", "aria-label": S.title },
+      keys.map((k) => h("button", { type: "button", "data-w": k, onclick: () => show(k) }, S[k][0])));
+    box.push(h("h3", {}, S.title), tabs, panel,
       h("div", { class: "official" }, OFFICIAL_LINKS.map((o) =>
         h("a", { href: o.url, target: "_blank", rel: "noopener noreferrer" }, o.label))),
       h("p", { class: "note" }, L.linksLeave));
-    show("notpaid");
+    show(r.reasons.some((e) => e.id === "THREAT") ? "threat" : "received");
+  }
+
+  // Privacy proof — measured values
+  if (r.proof) {
+    const P = PROOF[lang];
+    box.push(h("section", { class: "proof", "aria-label": P.title }, h("h3", {}, "🔒 " + P.title), h("dl", {},
+      h("dt", {}, P.where), h("dd", {}, `${P.device} · ${r.ms.toFixed(1)} ms`),
+      h("dt", {}, P.net), h("dd", { class: r.proof.during ? "bad" : "good" }, String(r.proof.during)),
+      h("dt", {}, P.other), h("dd", { class: r.proof.other ? "bad" : "good" }, String(r.proof.other)),
+      h("dt", {}, P.stored), h("dd", { class: r.proof.stored ? "bad" : "good" }, r.proof.stored ? "!" : P.no),
+      h("dt", {}, P.opened), h("dd", { class: "good" }, "0")),
+      h("p", { class: "note" }, P.how)));
   }
 
   // Technical

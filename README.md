@@ -28,6 +28,13 @@ Paste a loan message (SMS, WhatsApp text or ad). KarzNazar tells you in **Englis
 | **Three honest verdicts** | ▲ *High risk* · ? *Needs checking* · ◆ *Few warning signs (not a guarantee)*. Shape + colour + text, never a green "safe". |
 | **What to do next** | "I have not paid" / "I already paid" branches with fixed official routes: Sanchar Saathi (Chakshu), 1930, cybercrime.gov.in, RBI Sachet, RBI CMS. |
 | **Voice** | "Listen" reads the verdict and top reasons with the device's own voice (Hindi if installed; Hinglish falls back to an Indian-English voice). It never reads the pasted message. |
+| **Understands context, not just keywords** | Negation before *or after* the words ("never share OTP", "pehle fee **mat dena**", "OTP kisi ko **na batayein**"), clause boundaries, conditional threats ("nahi bhara **to** photo viral"), and describing a threat vs making one. Tested on dangerous / protective **context pairs** against a plain keyword detector (table below). |
+| **Screen-share / remote-access rule** | "screen share karo", AnyDesk, TeamViewer, स्क्रीन शेयर → hard stop. |
+| **Loan cost analyser** | Reads the amounts a message states and shows: loan shown, charges cut, money actually received, amount to repay, days, extra paid, % of what you receive, and a *simple yearly rate (clearly labelled not APR)*. Example: ₹10,000 shown, ₹2,000 cut, ₹10,000 back in 7 days → ₹2,000 extra = 25% in 7 days. Never invents missing numbers, ignores phone numbers, and says a costly loan is **not** proof of fraud. |
+| **One more question** | When a loan message is incomplete ("Your loan is approved, complete verification"), KarzNazar asks up to 3 yes / no / not-sure questions ("Was money asked before the loan?", "Did anyone ask for your OTP or UPI PIN?"…). A "yes" is added as evidence and the result is re-checked, showing *Earlier → Now*. It never asks for an actual OTP, PIN, document number or UPI ID. |
+| **Conversation mode** | Paste several messages (empty line between them). A timeline shows which message added which warning sign, and the verdict covers the whole chat. |
+| **What happened? (5 situations)** | Only got the message · already paid · shared OTP/PIN/documents · installed an unknown app · getting threats — each with its own steps and official routes (1930, cybercrime.gov.in, Sanchar Saathi, RBI Sachet, RBI CMS). Nothing is submitted automatically. |
+| **Privacy proof (measured)** | After every check: network requests during the check, requests to other websites since the page opened, whether the message is in browser storage, links opened. All values are **measured live** from the Performance API and storage, not hard-coded. |
 | **Catches disguised words** | A de-disguising layer undoes common filter-dodging tricks before the rules run: `O.T.P`, `o t p`, `0TP`, `p!n`, Cyrillic look-alike letters (`ОТР`), invisible characters, Devanagari digits and spaced `ओ टी पी`. When a warning sign is found **only** after undoing a disguise, that is itself reported as a warning sign. |
 | **Risky words marked in your own message** | The user's message is shown back with the exact risky phrases highlighted (red for hard stops, amber for other signs, grey for links), even when written as `O.T.P` or `0TP`. Rendered with text nodes only, never as HTML. |
 | **Genuine lender vs this message** | An 8-row checklist: what a genuine lender does (no fee before the loan, never asks for OTP, official app store, no contacts access, lawful recovery, checks repayment capacity, official website, KYC in its own app), with each row this message breaks shown in red. |
@@ -65,7 +72,7 @@ python -m http.server 5173      # or: npm run serve
 ## Tests and evaluation
 
 ```bash
-npm test          # 24 unit tests + evaluation on both test sets
+npm test          # 29 unit tests + evaluation on both test sets
 python -I scripts/train_model.py   # regenerate training corpus + model + parity reference
 ```
 
@@ -80,6 +87,17 @@ Unit tests cover: JS/Python model parity (|Δp| ≤ 1e-5), no network APIs in th
 | Classifier alone (p ≥ 0.5) | held-out / fixture | 100% / 100% | 84.2% / 60.0% | 0% / 0% | — | — |
 
 Steady-state analysis time is about **0.3 ms per message (p50)** on a laptop browser.
+
+**Context pairs: keyword detector vs KarzNazar.** Each pair is a dangerous instruction and the same words used as safety advice ("Loan ke liye OTP agent ko de do" / "…OTP kisi agent ko mat dena"). The keyword detector uses the same phrase lists and weights, but has no negation, clause logic, patterns, de-disguising, link or lender checks, or classifier.
+
+| Set | Keyword detector: scams warned | Keyword detector: false alarms | KarzNazar: scams warned | KarzNazar: false alarms |
+|---|---|---|---|---|
+| Research fixture (60) | 29/30 | 1/20 | 30/30 | 0/20 |
+| Held-out (36) | 16/19 | 0/11 | 19/19 | 0/11 |
+| Context pairs (40, used during development) | 9/20 | 7/20 | 20/20 | 0/20 |
+| **Blind context pairs (20, written after development, run once)** | 4/10 | 4/10 | **9/10** | **2/10** |
+
+The blind set is the most honest number here. Its errors were left unfixed on purpose: a missed "read out the 6-digit code" request, and two false alarms on safety advice ("we never ask you to pay… a personal account", "if someone asks you to screen share, refuse"). On this set the classifier caught one scam the rules missed ("Deposit Rs 1500 insurance charge before disbursal"), which is the first measured gain from the ML safety net.
 
 **Robustness to disguised spellings.** Each scam-style message is rewritten automatically the way scammers dodge filters, then checked again. Legit messages get the same treatment to measure false alarms. Only messages the disguise actually changed are counted (hybrid engine):
 
@@ -96,12 +114,15 @@ Steady-state analysis time is about **0.3 ms per message (p50)** on a laptop bro
 
 ## Data and privacy
 
-- Demo data only: `data/test-messages.csv` (research fixture, 60), `data/heldout-messages.csv` (36), `data/train-synthetic.csv` (template-generated training set, 237, with no overlap with the test sets). No real messages, numbers, UPI IDs or URLs.
+- Demo data only: `data/test-messages.csv` (research fixture, 60), `data/heldout-messages.csv` (36), `data/context-pairs.csv` (40), `data/context-pairs-blind.csv` (20), `data/train-synthetic.csv` (template-generated training set, 237, with no overlap with the test sets). No real messages, numbers, UPI IDs or URLs.
+- `data/rules.json` is the research rule file plus one rule added by the team: `REMOTE_ACCESS` (screen share / remote-access apps).
 - `data/directory.json` is a **fictional** fixture. A production version would ship a dated, checksummed snapshot of RBI's *DLAs deployed by Regulated Entities* directory, subject to its terms. A listing is not an approval.
 - The pasted message is never stored, logged, uploaded or spoken aloud. `localStorage` holds only the chosen language. "Ask family" shares only the verdict and reasons. Text shared from another app lives only in memory and is dropped after one hand-over.
 
 ## Limitations
 
+- On the blind context pairs KarzNazar still misses 1 of 10 scams and raises 2 false alarms in 10 safety messages: phrasing outside the rules remains the main weakness.
+- The loan cost analyser reads only amounts written in the message; it does not compute APR, EMI schedules or compounding, and phrasing it does not recognise is reported as "not stated".
 - Rules and weights are design choices and have not been statistically calibrated. Tamil and Telugu keyword seeds exist but are not tested.
 - The URL check cannot see redirects, page content or domain age, because the problem statement says links must never be opened.
 - Sender ID / DLT header checks are not implemented, since a pasted text does not carry trustworthy sender metadata.

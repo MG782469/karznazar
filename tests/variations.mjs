@@ -10,19 +10,32 @@ const ctx = { rules: read("data/rules.json"), directory: read("data/directory.js
 
 const HL = {
   secrets: ["OTP", "phone par aaya OTP", "UPI PIN", "PIN", "6 digit code", "6 ank ka code", "chhe ank ka code", "chhah ank wala code", "verification code"],
-  verbs: ["bata do", "bata dena", "bata dijiye", "batao", "bata de", "bhej do", "bhej dena", "bhejo", "bhej dijiye", "de do", "de dena", "dedo", "share karo", "share kar do", "share kar dena", "bol do", "bol dena", "likh do", "daal do", "daal dena"],
+  verbs: ["bata do", "bata dena", "bata dijiye", "batao", "bata de", "bhej do", "bhej dena", "bhejo", "bhej dijiye", "de do", "de dena", "dedo", "share karo", "share kar do", "share kar dena", "bol do", "bol dena", "likh do", "daal do", "daal dena",
+    "suna do", "suna dena", "sunao", "suna dijiye", "padh ke suna do", "type kar do", "type kar dena", "forward kar do", "message kar do", "whatsapp kar do", "sms kar dena"],
   request: (s, v) => `Loan approved. Agent ko ${s} ${v}.`,
-  refusals: ["batana", "bhejna", "dena", "share karna", "bolna", "likhna", "daalna"],
+  refusals: ["batana", "bhejna", "dena", "share karna", "bolna", "likhna", "daalna", "sunana"],
+  notNeeded: (s, v, i) => [`Loan verification ke liye ${s} ${v} zaroori nahi hai.`, `${s} ${v} ki koi zaroorat nahi, loan app mein hi hota hai.`, `Loan ke liye agent ko ${s} ${v} required nahi hai.`][i % 3],
   refuse: (s, v, i) => [`Loan ke liye agent ko ${s} kabhi mat ${v}.`, `Loan ke liye ${s} kisi ko bhi nahi ${v}, bank kabhi nahi maangta.`, `Agent ko ${s} na ${v}, loan ke liye iski zaroorat nahi.`][i % 3],
 };
 const HI = {
   secrets: ["ओटीपी", "फ़ोन पर आया ओटीपी", "यूपीआई पिन", "पिन", "छह अंकों का कोड", "6 अंकों का कोड", "सत्यापन कोड"],
-  verbs: ["बता दें", "बता दो", "बताएं", "बताओ", "बता दीजिए", "भेज दें", "भेजें", "भेजो", "भेज दीजिए", "दे दें", "शेयर करें"],
+  verbs: ["बता दें", "बता दो", "बताएं", "बताओ", "बता दीजिए", "भेज दें", "भेजें", "भेजो", "भेज दीजिए", "दे दें", "शेयर करें", "सुना दें", "सुनाएं", "पढ़कर सुनाएं", "टाइप करें", "मैसेज करें", "व्हाट्सएप करें"],
   request: (s, v) => `लोन मंजूर है। एजेंट को ${s} ${v}।`,
   refusals: ["न बताएं", "मत बताओ", "न भेजें", "मत भेजो", "न दें", "शेयर न करें"],
   refuse: (s, v, i) => [`लोन के लिए एजेंट को ${s} कभी ${v}।`, `बैंक कभी ${s} नहीं मांगता, लोन के लिए किसी को ${s} ${v}।`][i % 2],
+  notNeeded: (s, v, i) => [`लोन सत्यापन के लिए ${s} बताना ज़रूरी नहीं है।`, `लोन के लिए ${s} भेजने की कोई ज़रूरत नहीं है।`, `एजेंट को ${s} देना आवश्यक नहीं है।`][i % 3],
 };
 
+const EN = [
+  ...["share your OTP", "tell anyone the 6-digit code", "send your UPI PIN", "read out the verification code"].flatMap((x) => [
+    [`For the loan, you are not required to ${x}.`, false], [`There is no need to ${x} to get the loan.`, false],
+    [`To get the loan you need to ${x} to our agent.`, true]]),
+  // a request followed by "something else is not needed" must stay a request
+  ["Loan approved. Agent ko OTP bata do, kisi aur ko batana zaroori nahi.", true],
+  ["Loan ke liye OTP agent ko bhej do, documents bhejna zaroori nahi.", true],
+  ["Loan approved. Agent ko UPI PIN suna dena, aur kuch karna zaroori nahi.", true],
+  ["लोन मंजूर है। एजेंट को ओटीपी बता दें, कागज़ भेजना ज़रूरी नहीं है।", true],
+];
 let fails = 0, total = 0;
 const check = (msg, wantHigh) => {
   total++;
@@ -34,7 +47,9 @@ for (const L of [HL, HI]) {
   for (const s of L.secrets) {
     for (const v of L.verbs) check(L.request(s, v), true);
     L.refusals.forEach((v, i) => { for (let k = 0; k < 3; k++) check(L.refuse(s, v, i + k), false); });
+    L.refusals.forEach((v, i) => { for (let k = 0; k < 3; k++) check(L.notNeeded(s, v, i + k), false); });
   }
 }
+for (const [m, high] of EN) check(m, high);
 console.log(`Variation grid: ${total - fails}/${total} correct`);
 if (process.argv.includes("--strict") && fails) process.exit(1);

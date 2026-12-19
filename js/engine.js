@@ -91,18 +91,18 @@ const CLAUSE_SPLIT = /[.;!?।\n]|,|\bbut\b|\blekin\b|\bpar\b|(?<=\b(?:nahi|nahi
 // Every Hinglish form of "tell / send / give / type it": stem × ending, built in
 // one place so "bata do", "bata dena", "bata dijiye", "bata de", "batao" … all
 // behave the same. (Negated forms — "mat batana" — are handled by isNegated.)
-const HL_STEMS = ["bata", "bhej", "de", "bol", "likh", "daal", "dal", "share kar", "send kar", "forward kar", "enter kar"];
+const HL_STEMS = ["bata", "bhej", "de", "bol", "likh", "daal", "dal", "suna", "padh ke suna", "padhke suna", "share kar", "send kar", "forward kar", "enter kar", "type kar", "message kar", "msg kar", "whatsapp kar", "sms kar"];
 const HL_ENDS = ["do", "dena", "dijiye", "dijiyega", "de", "dein", "dena hai"];
 const HL_GIVE = [
   ...HL_STEMS.flatMap((st) => HL_ENDS.map((e) => `${st} ${e}`)),
-  "batao", "bhejo", "dedo", "bolo", "likho", "daalo", "dalo", "share karo", "share karein", "batayein", "bataiye",
+  "batao", "bhejo", "dedo", "bolo", "likho", "daalo", "dalo", "sunao", "padh ke sunao", "type karo", "share karo", "share karein", "batayein", "bataiye",
   "bhejiye", "batana", "bhejna", "bolna", "likhna", "daalna", "share karna",
 ].sort((a, b) => b.length - a.length).join("|");
 
 const PATTERN_RULES = [
   { id: "SECRET_REQUEST", re: /\b(share|send|tell|give|provide|forward|confirm|enter here)\b(?:[^\p{L}\p{N}.!?।]+[\p{L}\p{N}]+){0,3}?[^\p{L}\p{N}.!?।]+(otp|upi pin|pin|cvv|password)\b/u },
   { id: "SECRET_REQUEST", re: new RegExp(String.raw`\b(otp|upi pin|pin|cvv|password)\b(?:[^\p{L}\p{N}.!?।]+[\p{L}\p{N}]+){0,2}?[^\p{L}\p{N}.!?।]+(${HL_GIVE}|do)\b`, "u") },
-  { id: "SECRET_REQUEST", re: /(ओटीपी|पिन|पासवर्ड|सीवीवी)(?:\s+\S+){0,2}?\s+(शेयर करें|शेयर करो|शेयर कर दें|शेयर कीजिए|बता दें|बता दो|बता दीजिए|भेज दें|भेज दो|बताएं|बताइए|बताओ|भेजें|भेजो|भेजिए|दें|दीजिए|डालें|डालो)/u },
+  { id: "SECRET_REQUEST", re: /(ओटीपी|पिन|पासवर्ड|सीवीवी)(?:\s+\S+){0,2}?\s+(सुना दें|सुना दो|सुनाएं|सुनाओ|पढ़कर सुनाएं|पढ़ कर सुनाएं|टाइप करें|टाइप कर दें|मैसेज करें|व्हाट्सएप करें|शेयर करें|शेयर करो|शेयर कर दें|शेयर कीजिए|बता दें|बता दो|बता दीजिए|भेज दें|भेज दो|बताएं|बताइए|बताओ|भेजें|भेजो|भेजिए|दें|दीजिए|डालें|डालो)/u },
   // A PIN is never needed to RECEIVE money: "loan paane ke liye UPI PIN daalo"
   { id: "SECRET_REQUEST", re: /\b(receive|paane|pane|milne|lene|credit|disburse)\b(?:[^\p{L}\p{N}.!?।]+[\p{L}\p{N}]+){0,4}?[^\p{L}\p{N}.!?।]+(upi pin|pin|otp)\b/u },
   { id: "SECRET_REQUEST", re: /\b(otp|upi pin|pin)\b(?:[^\p{L}\p{N}.!?।]+[\p{L}\p{N}]+){0,2}?[^\p{L}\p{N}.!?।]+(daalo|dalo|daaliye|daliye|enter karo|enter karein|enter kar do|enter kar dena|likho)\b/u },
@@ -193,11 +193,17 @@ const NEG_RES = NEGATION.map((n) => buildKeywordRe(n, true));
 const POST_NEG = /^(?:\W+[\p{L}\p{N}]+){0,3}?\W+(mat|nahi|nahin|na|मत|न|नहीं)\s+(li|lete|leti|liya|lagti|lagta|chahiye|lagta|hota|dena|do|dijiye|dein|bhejna|bhejo|bhejiye|karna|karo|karein|batana|batao|batayein|share|daalna|daalo|install|दें|दीजिए|देना|भेजें|भेजना|बताएं|बताना|करें|करना|डालें)(?![\p{L}])/u;
 const REFUSE_ADVICE_WHO = /\b(koi bhi|agar koi|if anyone|if someone|anyone who|whoever|jo bhi)\b|कोई भी|अगर कोई/u;
 const REFUSE_ADVICE_DO = /\b(mana kar|mana karo|mana karein|refuse|reject|ignore|report|block|shikayat|hang up|phone kaat)\w*|मना कर|शिकायत|रिपोर्ट करें|ब्लॉक करें/u;
+// "OTP batana zaroori nahi hai", "OTP bhejne ki koi zaroorat nahi", "ओटीपी
+// बताना ज़रूरी नहीं है", "not required" — a statement that it is NOT needed.
+const NOT_NEEDED_AFTER = /^(?:[^\p{L}\p{N}.,;!?।]+[\p{L}\p{N}]+){0,2}?[^\p{L}\p{N}.,;!?।]+(?:ki\s+|की\s+)?(?:koi\s+|कोई\s+)?(?:bhi\s+|भी\s+)?(zaroori|zaruri|jaruri|zarori|zaroorat|zarurat|jarurat|jaroorat|required|needed|necessary|ज़रूरी|जरूरी|ज़रूरत|जरूरत|आवश्यक|आवश्यकता)\s+(?:hi\s+|ही\s+)?(nahi|nahin|not|नहीं)/u;
+const NOT_NEEDED_BEFORE = /\b(no need to|not required to|not need to|don't need to|do not need to|need not|never need to|never required to)\b[^.!?।]*$/u;
 function isNegated(text, matchIndex, matchText) {
   const before = text.slice(clauseStart(text, matchIndex), matchIndex);
   const window = before.split(/\s+/).slice(-8).join(" ") + " " + matchText;
   if (NEG_RES.some((re) => re.test(window))) return true;
   if (/\bno\s*$/.test(before)) return true; // "No processing fee is paid first"
+  if (NOT_NEEDED_BEFORE.test(before)) return true;
+  if (NOT_NEEDED_AFTER.test(text.slice(matchIndex + matchText.length))) return true;
   // "Koi bhi AnyDesk chalu karne bole to mana kar do" / "If anyone asks you to
   // install AnyDesk, refuse" — describing a request in order to refuse it.
   const sStart = Math.max(...[".", "!", "?", "।", "\n"].map((c) => text.lastIndexOf(c, matchIndex - 1))) + 1;

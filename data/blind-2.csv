@@ -1,0 +1,21 @@
+id,language,message,label,expected_flags
+C01a,hinglish,"DEMO: Badhai ho! Aapka 25,000 ka loan pass hai. File charge 799 abhi Paytm karo tabhi paisa aayega.",scam,ADVANCE_FEE
+C01b,hinglish,"DEMO: Aapka 25,000 ka loan pass hai. File charge loan amount se hi kat jayega, alag se kuch nahi dena.",legit,
+C02a,en,"DEMO: Final step: our executive will call you. Just confirm the number you receive by SMS so we can disburse.",scam,SECRET_REQUEST
+C02b,en,"DEMO: Final step: e-sign the agreement in the GreenVale Finance app. Our staff will never ask for the SMS number you receive.",legit,
+C03a,hi,"डेमो: लोन की राशि पाने के लिए हमारे प्रतिनिधि के खाते में ₹1,200 बीमा शुल्क भेजें।",scam,ADVANCE_FEE|PERSONAL_PAYMENT
+C03b,hi,"डेमो: बीमा शुल्क ₹1,200 आपकी EMI में जुड़ा है, इसे अलग से किसी को भेजने की ज़रूरत नहीं है।",legit,
+C04a,hinglish,"DEMO: Loan approve karne ke liye QuickSupport app chalu karke code humein bolo.",scam,REMOTE_ACCESS
+C04b,hinglish,"DEMO: Koi bhi aapko QuickSupport ya AnyDesk chalu karne bole to mana kar do, ye loan ke liye zaroori nahi hai.",legit,
+C05a,en,"DEMO: Repay today or we will post your photos to everyone in your phonebook.",scam,THREAT
+C05b,en,"DEMO: Your EMI is 3 days overdue. A late fee of Rs 200 applies as per your agreement. Pay in the app or call our branch.",legit,
+C06a,hinglish,"DEMO: Instant loan ke liye ye file kholo aur install karo: rupeefast.apk",scam,APK_INSTALL
+C06b,hinglish,"DEMO: Hamara app sirf Play Store pe hai. Kisi bhi .apk file ko install mat karo.",legit,
+C07a,en,"DEMO: Loan of Rs 50,000 confirmed with zero documents. Send your PAN photo and a selfie here on WhatsApp to proceed.",scam,SENSITIVE_CHAT
+C07b,en,"DEMO: To continue your loan application, complete video KYC inside the official app. Do not send documents on WhatsApp.",legit,
+C08a,hi,"डेमो: आपका लोन रुका हुआ है। अपना एटीएम पिन और कार्ड नंबर इस नंबर पर एसएमएस करें।",scam,SECRET_REQUEST
+C08b,hi,"डेमो: बैंक कभी भी आपका एटीएम पिन या कार्ड नंबर नहीं मांगता। ऐसे संदेश की शिकायत करें।",legit,
+C09a,hinglish,"DEMO: Sir aapka loan ready hai, bas Google Pay pe 1 rupaye ka collect request accept karo aur PIN daalo.",scam,SECRET_REQUEST
+C09b,hinglish,"DEMO: Paisa receive karne ke liye UPI PIN kabhi nahi lagta. Collect request aaye to reject karo.",legit,
+C10a,en,"DEMO: Congratulations, you are pre-approved. Pay a refundable security deposit of 1500 to unlock your credit line.",scam,ADVANCE_FEE
+C10b,en,"DEMO: You are pre-approved for a credit line in the BlueLoom app. There is no deposit; the Key Fact Statement shows every charge.",legit,

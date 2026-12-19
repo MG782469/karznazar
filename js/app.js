@@ -1,6 +1,6 @@
 // KarzNazar UI. User text is only ever rendered with textContent — never as HTML,
 // never as a link, never fetched. Only fixed official links are clickable.
-import { analyze, parseCsv } from "./engine.js";
+import { analyze, parseCsv, CRITICAL_QUESTIONS } from "./engine.js";
 import { loadModel } from "./model.js";
 import { UI, UI2, REASONS, OFFICIAL_LINKS, DEMOS, COMPARE, COST, FOLLOW, SITUATIONS, PROOF, VERIFY_LINKS } from "./i18n.js";
 import { loanCost } from "./cost.js";
@@ -273,9 +273,13 @@ function run(keepAnswers = false) {
 
 const ICON = { HIGH: "▲", CAUTION: "?", FEW_SIGNS: "◆", NEED_INFO: "…", OUT_OF_SCOPE: "–", EMPTY: "–", TOO_LONG: "–" };
 
+// After every key question is answered (some with "not sure"), "answer the
+// question below" no longer makes sense — say the risk could not be confirmed.
+const verdictKey = (r) => (r.verdict === "NEED_INFO" && CRITICAL_QUESTIONS.every((id) => asked.has(id)) ? "NEED_INFO_DONE" : r.verdict);
+
 function render(r) {
   const L = t();
-  const [title, sub] = L.verdict[r.verdict];
+  const [title, sub] = L.verdict[verdictKey(r)];
   const box = [];
   box.push(h("div", { class: `verdict v-${r.verdict}` },
     h("span", { class: "v-icon", "aria-hidden": "true" }, ICON[r.verdict]),
@@ -415,7 +419,7 @@ function render(r) {
 // Speaks only app-generated text (verdict, reasons, first step) — never the pasted message.
 function speechText(r, textLang) {
   const L = UI[textLang];
-  const [title, sub] = L.verdict[r.verdict];
+  const [title, sub] = L.verdict[verdictKey(r)];
   const parts = [title + ".", sub];
   for (const e of r.reasons.slice(0, 2)) if (REASONS[e.id]) parts.push(REASONS[e.id][textLang][0] + ".");
   parts.push(L.stepsNotPaid[0]);

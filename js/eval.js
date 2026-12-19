@@ -7,7 +7,8 @@ const SET_NOTES = {
   "data/test-messages.csv": "Research fixture, used during development.",
   "data/context-pairs.csv": "20 pairs: a dangerous instruction and the same words as safety advice. Used during development (the engine was fixed using these).",
   "data/language-triplets.csv": "12 situations, each written in English, Hindi and Hinglish. First run: only 5 of 12 got the same verdict in all three languages; the engine was then fixed using this set, so it is not blind.",
-  "data/context-pairs-blind.csv": "10 new pairs written after development and run once. Errors were left unfixed on purpose: this is the honest number.",
+  "data/blind-2.csv": "20 new messages written after the third review and run once before any change. FIRST RUN (the honest number): 5 of 10 scams warned, 2 of 10 genuine wrongly warned. The engine was then fixed with general rules, so the numbers shown now are no longer blind.",
+  "data/context-pairs-blind.csv": "10 new pairs written after development and run once. FIRST RUN (the honest number): 9 of 10 scams warned, 2 of 10 genuine wrongly warned. One miss (B01a, a \"6-digit code\" request) was later fixed, so the numbers shown now are no longer fully blind.",
 };
 
 const $ = (s) => document.querySelector(s);

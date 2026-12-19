@@ -159,7 +159,7 @@ test("loan cost never invents missing numbers or reads phone numbers", () => {
 });
 
 test("every data CSV parses into well-formed rows (no broken quoting)", () => {
-  for (const f of ["test-messages.csv", "heldout-messages.csv", "context-pairs.csv", "context-pairs-blind.csv", "language-triplets.csv"]) {
+  for (const f of ["test-messages.csv", "heldout-messages.csv", "context-pairs.csv", "context-pairs-blind.csv", "language-triplets.csv", "blind-2.csv"]) {
     for (const r of parseCsv(read("data/" + f))) {
       assert.ok(/^[A-Z]+[0-9]+[a-z]*$/.test(r.id), `${f}: bad id ${r.id}`);
       assert.ok(["scam", "legit", "borderline"].includes(r.label), `${f} ${r.id}: label "${r.label}" — message probably has an unquoted comma`);
@@ -185,6 +185,23 @@ test("'not enough information' stays until every key question is answered", () =
   assert.equal(analyze(m, ctx, { asked: CRITICAL_QUESTIONS, unsure: true }).verdict, "NEED_INFO");
   assert.equal(analyze(m, ctx, { asked: CRITICAL_QUESTIONS }).verdict, "FEW_SIGNS");
   assert.equal(analyze(m, ctx, { asked: CRITICAL_QUESTIONS, answers: ["SECRET_REQUEST"] }).verdict, "HIGH");
+});
+
+test("one-time code without the word OTP", () => {
+  assert.equal(v("लोन मंजूर है। मोबाइल पर आया छह अंकों का कोड एजेंट को बता दें।").verdict, "HIGH");
+  assert.equal(v("Loan approved. Tell our agent the verification code sent to your mobile.").verdict, "HIGH");
+  assert.equal(v("Loan ke liye phone pe aaya 6 digit code agent ko bata do").verdict, "HIGH");
+  assert.notEqual(v("Your loan verification code is 482913. Do not share it with anyone.").verdict, "HIGH");
+  assert.equal(v("Loan: apna 6 ankon ka code kisi ko mat batana.").verdict, "FEW_SIGNS");
+});
+test("advice followed by a request: the request wins", () => {
+  assert.equal(v("Loan ke liye OTP kisi ko mat dena, bas mujhe bata do.").verdict, "HIGH");
+  assert.equal(v("लोन के लिए छह अंकों का कोड किसी को न बताएं, बस मुझे बता दें।").verdict, "HIGH");
+  assert.equal(v("Loan ke liye OTP kisi ko mat dena.").verdict, "FEW_SIGNS");
+});
+test("refusal advice vs scammer cover-up", () => {
+  assert.equal(v("If anyone asks you to install AnyDesk for a loan, refuse and report it.").verdict, "FEW_SIGNS");
+  assert.equal(v("Loan ke liye AnyDesk chalu karo, koi bhi puche to mana kar dena ki kisi ne bola.").verdict, "HIGH");
 });
 
 console.log(`${passed} tests passed${process.exitCode ? " (with failures)" : ""}`);

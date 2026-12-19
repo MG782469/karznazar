@@ -58,6 +58,16 @@ function resplit(word) {
   return parts.join(" ");
 }
 
+// One-time codes described without the word "OTP": "6-digit code",
+// "verification code", "मोबाइल पर आया छह अंकों का कोड". They are rewritten to
+// "otp" / "ओटीपी" so every OTP rule (and its negation handling) applies.
+const CODE_EN = /\b(?:(?:[4-8]|four|six|eight|chhe|chhah|chaar|char)[\s-]*(?:digit|digits|ank|anko|ankon|ankon ka|anko ka)(?:\s+(?:ka|wala|vala))?\s+code|(?:verification|confirmation|security|sms|one[\s-]*time|login|bank)\s+code|code\s+(?:jo\s+)?(?:aaya|aya)|(?:aaya|aya)\s+(?:hua\s+)?code)\b/gu;
+const CODE_HI = /(?:(?:[4-8]|छह|छः|चार|आठ)\s*(?:अंकों|अंको|अंक)\s*(?:का|वाला)?\s*|सत्यापन\s*|वेरिफिकेशन\s*|आया\s*(?:हुआ\s*)?)कोड/gu;
+const CODE_RECEIVED = /\b(?:number|code|digits)\s+(?:that\s+|which\s+)?(?:you\s+)?(?:receive|received|get|got)\b(?:\s+(?:by|on|via|in)\s+(?:sms|text|phone|mobile))?/gu;
+export function codeWords(s) {
+  return s.replace(CODE_EN, "otp").replace(CODE_RECEIVED, "otp").replace(CODE_HI, (m) => (m.startsWith("आया") ? "आया ओटीपी" : "ओटीपी"));
+}
+
 // ----------------------------------------------------------- context words
 const LOAN_CONTEXT = [
   "loan", "loans", "lending", "lender", "credit", "emi", "kfs", "apr", "disbursal",
@@ -79,15 +89,20 @@ const CLAUSE_SPLIT = /[.;!?।\n]|,|\bbut\b|\blekin\b|\bpar\b|(?<=\b(?:nahi|nahi
 // Extra pattern rules: flexible word-window matches that fixed phrases miss.
 // Each is applied to normalized text; same negation policy as keywords.
 const PATTERN_RULES = [
-  { id: "SECRET_REQUEST", re: /\b(share|send|tell|give|provide|forward|enter here)\b(?:\W+[\p{L}\p{N}]+){0,3}?\W+(otp|upi pin|pin|cvv|password)\b/u },
-  { id: "SECRET_REQUEST", re: /\b(otp|upi pin|pin|cvv|password)\b(?:\W+[\p{L}\p{N}]+){0,2}?\W+(bhejo|batao|bata do|bhej do|share karo|de do|do)\b/u },
-  { id: "SECRET_REQUEST", re: /(ओटीपी|पिन|पासवर्ड|सीवीवी)(?:\s+\S+){0,2}?\s+(बताएं|बताइए|बताओ|भेजें|भेजो|भेजिए|दें|दीजिए|डालें|डालो)/u },
+  { id: "SECRET_REQUEST", re: /\b(share|send|tell|give|provide|forward|confirm|enter here)\b(?:[^\p{L}\p{N}.!?।]+[\p{L}\p{N}]+){0,3}?[^\p{L}\p{N}.!?।]+(otp|upi pin|pin|cvv|password)\b/u },
+  { id: "SECRET_REQUEST", re: /\b(otp|upi pin|pin|cvv|password)\b(?:[^\p{L}\p{N}.!?।]+[\p{L}\p{N}]+){0,2}?[^\p{L}\p{N}.!?।]+(bhejo|batao|bata do|bhej do|share karo|de do|do)\b/u },
+  { id: "SECRET_REQUEST", re: /(ओटीपी|पिन|पासवर्ड|सीवीवी)(?:\s+\S+){0,2}?\s+(बता दें|बता दो|बता दीजिए|भेज दें|भेज दो|बताएं|बताइए|बताओ|भेजें|भेजो|भेजिए|दें|दीजिए|डालें|डालो)/u },
   // A PIN is never needed to RECEIVE money: "loan paane ke liye UPI PIN daalo"
-  { id: "SECRET_REQUEST", re: /\b(receive|paane|pane|milne|lene|credit|disburse)\b(?:\W+[\p{L}\p{N}]+){0,4}?\W+(upi pin|pin|otp)\b/u },
-  { id: "SECRET_REQUEST", re: /\b(otp|upi pin|pin)\b(?:\W+[\p{L}\p{N}]+){0,2}?\W+(daalo|dalo|daaliye|daliye|enter karo|enter karein|likho)\b/u },
+  { id: "SECRET_REQUEST", re: /\b(receive|paane|pane|milne|lene|credit|disburse)\b(?:[^\p{L}\p{N}.!?।]+[\p{L}\p{N}]+){0,4}?[^\p{L}\p{N}.!?।]+(upi pin|pin|otp)\b/u },
+  { id: "SECRET_REQUEST", re: /\b(otp|upi pin|pin)\b(?:[^\p{L}\p{N}.!?।]+[\p{L}\p{N}]+){0,2}?[^\p{L}\p{N}.!?।]+(daalo|dalo|daaliye|daliye|enter karo|enter karein|likho)\b/u },
   { id: "SECRET_REQUEST", re: /(पाने|मिलने|लेने)(?:\s+\S+){0,4}?\s+(यूपीआई पिन|पिन|ओटीपी)/u },
   // "Enter your UPI PIN to receive the loan amount"
-  { id: "SECRET_REQUEST", re: /\b(upi pin|pin|otp)\b(?:\W+[\p{L}\p{N}]+){0,2}?\W+(to|for)\W+(receive|get|claim|credit)\b/u },
+  { id: "SECRET_REQUEST", re: /\b(upi pin|pin|otp)\b(?:[^\p{L}\p{N}.!?।]+[\p{L}\p{N}]+){0,2}?[^\p{L}\p{N}.!?।]+(to|for)\W+(receive|get|claim|credit)\b/u },
+  // Safety advice followed by a request: "OTP kisi ko mat dena, bas mujhe bata do"
+  { id: "SECRET_REQUEST", re: /(?<=\b(?:otp|upi pin|pin|cvv|password)\b[^.!?।]*?)\b(bas|sirf|only|just|except|but|lekin|par)\W+(?:[\p{L}]+\W+){0,2}?(mujhe|muje|hume|hamein|humein|me|us|our agent|agent|agent ko)\W+(?:[\p{L}]+\W+){0,2}?(bata|batao|bata do|bhej|bhejo|bhej do|de do|dedo|send|tell|share|give)\b/u },
+  { id: "SECRET_REQUEST", re: /(?<=(?:ओटीपी|पिन|पासवर्ड)[^.!?।]*?)(बस|सिर्फ़|सिर्फ|केवल|लेकिन)\s+(?:\S+\s+){0,2}?(मुझे|हमें|एजेंट को)\s+(?:\S+\s+){0,2}?(बता|भेज|दे)/u },
+  // "Read out the OTP"
+  { id: "SECRET_REQUEST", re: /\b(read out|read|say|bolo|bol do|padh ke sunao)\b(?:[^\p{L}\p{N}.!?।]+[\p{L}\p{N}]+){0,3}?[^\p{L}\p{N}.!?।]+(otp|upi pin|pin)\b/u },
   { id: "REMOTE_ACCESS", re: /\b(screen)\b(?:\W+[\p{L}\p{N}]+){0,2}?\W+(share|sharing|dikhao)\b/u },
   { id: "SENSITIVE_CHAT", re: /\b(aadhaar|aadhar|pan card|pan|selfie)\b(?:\W+[\p{L}\p{N}]+){0,3}?\W+(bhejo|whatsapp karo|send|share|upload)\b/u },
   { id: "SENSITIVE_CHAT", re: /(आधार|पैन|सेल्फी)(?:\s+\S+){0,2}?\s+(भेजें|भेजो|भेजिए|व्हाट्सऐप)/u },
@@ -95,7 +110,7 @@ const PATTERN_RULES = [
   { id: "ACCESS_CONTACTS", re: /\b(allow|give|grant)\b(?:\W+[\p{L}]+){0,3}?\W+access\W+to\W+(?:[\p{L}]+\W+){0,2}?(contacts|gallery|photos|call logs)\b/u },
   { id: "ACCESS_CONTACTS", re: /(संपर्क|कॉन्टैक्ट|गैलरी)(?:\s+\S+){0,3}?\s+(अनुमति|एक्सेस)\s+(दें|दो|दीजिए)/u },
   { id: "APK_INSTALL", re: /apk(?:\s+\S+){0,2}?\s+(इंस्टॉल|डाउनलोड)/u },
-  { id: "SENSITIVE_CHAT", re: /\b(send|share|upload|bhejo)\b(?:\W+[\p{L}]+){0,3}?\W+(aadhaar|aadhar|pan|selfie)\b(?:\W+[\p{L}]+){0,4}?\W+(whatsapp|telegram|chat)\b/u },
+  { id: "SENSITIVE_CHAT", re: /\b(send|share|upload|bhejo)\b(?:\W+[\p{L}]+){0,3}?\W+(aadhaar|aadhar|pan|selfie)\b(?:[^\p{L}\p{N}.!?।]+[\p{L}]+){0,6}?[^\p{L}\p{N}.!?।]+(whatsapp|telegram|chat)\b/u },
   { id: "APK_INSTALL", re: /\b(install|download)\b(?:\W+[\p{L}\p{N}]+){0,3}?\W+apk\b/u },
   { id: "APK_INSTALL", re: /\bapk\b(?:\W+[\p{L}\p{N}]+){0,2}?\W+(install|download)\b/u },
   { id: "THREAT", re: /\b(photo|photos|pics)\b(?:\W+[\p{L}\p{N}]+){0,4}?\W+(viral|everyone|contact list|contacts|relatives)\b/u },
@@ -111,6 +126,13 @@ const PATTERN_RULES = [
   // English: "Pay ₹499 before the loan is released" / "deposit 999 to unlock funds"
   { id: "ADVANCE_FEE", re: /\b(pay|deposit|transfer|send)\b(?:\W+[\p{L}\p{N}]+){0,4}?\W+before\b(?:\W+[\p{L}]+){0,3}?\W+(loan|disbursal|disbursement|release|released|approval|credit|credited)\b/u },
   { id: "ADVANCE_FEE", re: /\b(pay|deposit|transfer|send)\b(?:\W+[\p{L}\p{N}]+){0,4}?\W+(to|for)\W+(release|unlock|activate|get)\b(?:\W+[\p{L}]+){0,2}?\W+(loan|funds|money|amount)\b/u },
+  // 1. "File charge 799 abhi Paytm karo tabhi paisa aayega" — a fee amount to pay now
+  { id: "ADVANCE_FEE", re: /\b(fee|fees|charge|charges|shulk)\b(?:[^\p{L}\p{N}.!?।]+[\p{L}\p{N}]+){0,2}?[^\p{L}\p{N}.!?।]+[0-9][0-9,]*(?:[^\p{L}\p{N}.!?।]+[\p{L}\p{N}]+){0,2}?[^\p{L}\p{N}.!?।]+(paytm|gpay|phonepe|pay karo|bhejo|bhej do|jama karo|transfer karo)\b/u },
+  // 3. Hindi: "लोन पाने के लिए … बीमा शुल्क भेजें"
+  { id: "ADVANCE_FEE", re: /(पाने|मिलने|लेने|जारी करने)\s+के\s+लिए(?:\s+\S+){0,7}?\s+(शुल्क|फीस|चार्ज)\s+(भेजें|भेजो|जमा|भरें|दें)/u },
+  { id: "PERSONAL_PAYMENT", re: /(प्रतिनिधि|एजेंट|अधिकारी|मैनेजर|कर्मचारी)\s+के\s+(निजी\s+|पर्सनल\s+)?(खाते|अकाउंट|यूपीआई|नंबर)/u },
+  // 6. Hindi: "एटीएम पिन और कार्ड नंबर इस नंबर पर एसएमएस करें"
+  { id: "SECRET_REQUEST", re: /(पिन|ओटीपी|पासवर्ड|सीवीवी)(?:\s+[^\s।.!?]+){0,7}?\s+(एसएमएस|मैसेज|व्हाट्सएप)\s+(करें|करो|कीजिए)/u },
   { id: "NO_ASSESSMENT", re: /\b(koi|bina)\s+documents?\b|\bdocuments?\s+nahi\b/u },
   { id: "URGENCY", re: /\b(limited period|aaj raat tak|turant|abhi apply)\b/u },
 ];
@@ -158,11 +180,22 @@ const NEG_RES = NEGATION.map((n) => buildKeywordRe(n, true));
 // "OTP kisi ko na batayein". Only a negation word directly followed by a verb
 // counts, so "OTP bhejo nahi to…" (a threat) is not read as advice.
 const POST_NEG = /^(?:\W+[\p{L}\p{N}]+){0,3}?\W+(mat|nahi|nahin|na|मत|न|नहीं)\s+(li|lete|leti|liya|lagti|lagta|chahiye|lagta|hota|dena|do|dijiye|dein|bhejna|bhejo|bhejiye|karna|karo|karein|batana|batao|batayein|share|daalna|daalo|install|दें|दीजिए|देना|भेजें|भेजना|बताएं|बताना|करें|करना|डालें)(?![\p{L}])/u;
+const REFUSE_ADVICE_WHO = /\b(koi bhi|agar koi|if anyone|if someone|anyone who|whoever|jo bhi)\b|कोई भी|अगर कोई/u;
+const REFUSE_ADVICE_DO = /\b(mana kar|mana karo|mana karein|refuse|reject|ignore|report|block|shikayat|hang up|phone kaat)\w*|मना कर|शिकायत|रिपोर्ट करें|ब्लॉक करें/u;
 function isNegated(text, matchIndex, matchText) {
   const before = text.slice(clauseStart(text, matchIndex), matchIndex);
   const window = before.split(/\s+/).slice(-8).join(" ") + " " + matchText;
   if (NEG_RES.some((re) => re.test(window))) return true;
   if (/\bno\s*$/.test(before)) return true; // "No processing fee is paid first"
+  // "Koi bhi AnyDesk chalu karne bole to mana kar do" / "If anyone asks you to
+  // install AnyDesk, refuse" — describing a request in order to refuse it.
+  const sStart = Math.max(...[".", "!", "?", "।", "\n"].map((c) => text.lastIndexOf(c, matchIndex - 1))) + 1;
+  const sEndRel = text.slice(matchIndex).search(/[.!?।\n]/);
+  const sentence = text.slice(sStart, sEndRel < 0 ? undefined : matchIndex + sEndRel);
+  // "who" must come before the request and the refusal after it — so a scammer's
+  // cover-up ("AnyDesk chalu karo, koi bhi puche to mana kar dena") still counts.
+  const pre = text.slice(sStart, matchIndex), post = sentence.slice(matchIndex - sStart + matchText.length);
+  if (REFUSE_ADVICE_WHO.test(pre) && REFUSE_ADVICE_DO.test(post)) return true;
   // Describing a threat ("photo viral karne ki dhamki de to 1930 call karo") is not making one
   if (/^(?:\W+[\p{L}]+){0,2}?\W+(?:ki\s+)?(?:dhamki\s+(?:de|mile|aaye|di jaye)\s+to|threatens?\s+you\W+(?:call|report)|धमकी\s+(?:दे|मिले)\s+तो)/u.test(text.slice(matchIndex + matchText.length))) return true;
   const after = text.slice(matchIndex + matchText.length);
@@ -174,13 +207,20 @@ export function matchTextRules(norm, rules) {
   const hits = new Map(); // id -> {span}
   const negated = new Map();
   for (const c of compileRules(rules)) {
-    const m = c.re.exec(norm);
-    if (!m) continue;
-    if (isNegated(norm, m.index, m[0])) {
-      if (!negated.has(c.id)) negated.set(c.id, m[0]);
-      continue;
+    // Check EVERY occurrence, not just the first: "OTP kisi ko mat dena … OTP
+    // mujhe bhejo" — a negated first mention must not hide a later request.
+    c.g ??= new RegExp(c.re.source, c.re.flags.includes("g") ? c.re.flags : c.re.flags + "g");
+    c.g.lastIndex = 0;
+    let m;
+    while ((m = c.g.exec(norm))) {
+      if (!m[0]) { c.g.lastIndex++; continue; }
+      if (isNegated(norm, m.index, m[0])) {
+        if (!negated.has(c.id)) negated.set(c.id, m[0]);
+        continue;
+      }
+      if (!hits.has(c.id)) hits.set(c.id, { span: m[0], via: c.lang });
+      break;
     }
-    if (!hits.has(c.id)) hits.set(c.id, { span: m[0], via: c.lang });
   }
   return { hits, negated };
 }
@@ -404,6 +444,10 @@ function clarified(opts) {
 // Words that ask the reader to finish an unexplained step before getting a loan.
 const PENDING_STEP = /\b(approved|pre-approved|approve ho|verification|verify karo|complete (the|your|remaining)|remaining step|ek step|step baaki|process (complete|pura)|activate|kyc (pending|complete|pura)|release (karne|ke liye|your)|unlock|claim (your|now)|congratulations|badhai)\b|स्वीकृत|मंज़ूर|सत्यापन|प्रक्रिया पूरी|केवाईसी पूरा/u;
 
+// Plain safety advice ("our staff will never ask for…", "kabhi nahi maangta") —
+// the classifier's safety net must not turn this into a warning on its own.
+const SAFETY_ADVICE = /\b(never|kabhi nahi|kabhi bhi nahi|do not|don't|mat)\b[^.!?।]{0,30}?\b(ask|asks|maang|maangte|maangta|share|send|bhej|batao|batana)|कभी\s+(?:भी\s+)?(?:\S+\s+){0,3}?नहीं\s+(?:मांग|माँग)/u;
+
 export const ML_NET = 0.8;
 const CORRELATED = [["ADVANCE_FEE", "PERSONAL_PAYMENT"], ["APK_INSTALL", "APK_URL"]];
 
@@ -416,8 +460,8 @@ export function analyze(text, ctx, opts = {}) {
 
   const norm = normalizeText(original);
   // Amounts in words ("paanch sau rupaye") are read as digits before matching.
-  const plainView = numberWords(norm);
-  const clean = opts.deobfuscate === false ? plainView : numberWords(deobfuscate(norm));
+  const plainView = codeWords(numberWords(norm));
+  const clean = opts.deobfuscate === false ? plainView : codeWords(numberWords(deobfuscate(norm)));
   const { hits, negated } = matchTextRules(clean, rules);
   // Words that only match after undoing disguises → the disguise is itself a warning.
   let disguised = [];
@@ -486,7 +530,7 @@ export function analyze(text, ctx, opts = {}) {
   if (verdict === "FEW_SIGNS" && (dir.status === "NOT_FOUND" || dir.status === "MISMATCH")) verdict = "CAUTION";
   // Safety net: no rule fired but the classifier finds the wording close to
   // scam-style training examples → "needs checking". ML alone never makes HIGH.
-  if (verdict === "FEW_SIGNS" && evidence.size === 0 && negated.size === 0 && ml && ml.p >= ML_NET) {
+  if (verdict === "FEW_SIGNS" && evidence.size === 0 && negated.size === 0 && !SAFETY_ADVICE.test(clean) && ml && ml.p >= ML_NET) {
     verdict = "CAUTION";
     evidence.set("ML_PATTERN", { id: "ML_PATTERN", kind: "model", span: `p=${ml.p.toFixed(2)}`, weight: 0 });
   }

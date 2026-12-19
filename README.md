@@ -78,7 +78,7 @@ python -m http.server 5173      # or: npm run serve
 ## Tests and evaluation
 
 ```bash
-npm test          # 33 unit tests + evaluation on both test sets
+npm test          # 36 unit tests + evaluation on both test sets
 python -I scripts/train_model.py   # regenerate training corpus + model + parity reference
 ```
 
@@ -101,10 +101,13 @@ Steady-state analysis time is about **0.3 ms per message (p50)** on a laptop bro
 | Research fixture (60) | 29/30 | 1/20 | 30/30 | 0/20 |
 | Held-out (36) | 16/19 | 0/11 | 19/19 | 0/11 |
 | Context pairs (40, used during development) | 9/20 | 7/20 | 20/20 | 0/20 |
-| **Blind context pairs (20, written after development, run once)** | 4/10 | 4/10 | **9/10** | **2/10** |
+| **Blind context pairs (20, written after development) — first run** | 4/10 | 4/10 | **9/10** | **2/10** |
+| **Blind set 2 (20, written after the third review) — first run** | 2/10 | 1/10 | **5/10** | **2/10** |
 | Same message in 3 languages (36, used for fixing) | 11/27 | 0/9 | 27/27 | 0/9 |
 
-The blind set is the most honest number here. Its errors were left unfixed on purpose: a missed "read out the 6-digit code" request, and two false alarms on safety advice ("we never ask you to pay… a personal account", "if someone asks you to screen share, refuse"). On this set the classifier caught one scam the rules missed ("Deposit Rs 1500 insurance charge before disbursal"), which is the first measured gain from the ML safety net.
+The two blind sets are the most honest numbers here, and **blind set 2 shows the real weakness: on its first run KarzNazar warned on only 5 of 10 scams.** It missed phrasings the rules had never seen — "File charge 799 abhi Paytm karo", "confirm the number you receive by SMS", Hindi "प्रतिनिधि के खाते में … शुल्क भेजें", "PAN photo and a selfie here on WhatsApp", Hindi "एटीएम पिन … एसएमएस करें" — and raised a false alarm on "if anyone asks you to start AnyDesk, refuse". The engine was then fixed with general rules (fee amount + pay-now verb, one-time code described without "OTP", Hindi agent-account and SMS-the-PIN patterns, refusal advice only when the "if anyone" comes before the request and the refusal after it, a check that every occurrence of a phrase is examined, not just the first). After fixing, blind set 2 gives 10/10 warned and 1/10 false alarm (a message naming a lender that is not in the demo directory, which is shown as *check first* by design) — but those after-fix numbers are **not** blind any more. Expect a new, unseen set to again score well below the development sets.
+
+The first blind set's original errors: a missed "read out the 6-digit code" request, and two false alarms on safety advice ("we never ask you to pay… a personal account", "if someone asks you to screen share, refuse"). On this set the classifier caught one scam the rules missed ("Deposit Rs 1500 insurance charge before disbursal"), which is the first measured gain from the ML safety net.
 
 **Same message, three languages.** 12 situations, each written in English, Hindi and Hinglish (`data/language-triplets.csv`). **First run: only 5 of 12 got the same verdict in all three languages, and 6 of 36 messages were on the wrong side of warn / no-warn — English was weakest.** The engine was then fixed (English advance-fee, PIN-to-receive, contacts and Aadhaar-on-WhatsApp patterns; Hindi APK pattern; Hinglish "nahi li jaati" negation) and advance-fee / personal-account payment weights were raised from 5 / 6 to 7, because paying before disbursal or to an individual is the core loan-scam step. After fixing: 12 / 12 consistent, 0 / 36 wrong side, no new false alarms on any other set. This set was used for fixing, so it is a regression test, not a blind result.
 
@@ -123,19 +126,19 @@ The blind set is the most honest number here. Its errors were left unfixed on pu
 
 ## Data and privacy
 
-- Demo data only: `data/test-messages.csv` (research fixture, 60), `data/heldout-messages.csv` (36), `data/context-pairs.csv` (40), `data/context-pairs-blind.csv` (20), `data/train-synthetic.csv` (template-generated training set, 237, with no overlap with the test sets). No real messages, numbers, UPI IDs or URLs.
+- Demo data only: `data/test-messages.csv` (research fixture, 60), `data/heldout-messages.csv` (36), `data/context-pairs.csv` (40), `data/context-pairs-blind.csv` (20), `data/blind-2.csv` (20), `data/language-triplets.csv` (36), `data/train-synthetic.csv` (template-generated training set, 237, with no overlap with the test sets). No real messages, numbers, UPI IDs or URLs.
 - `data/rules.json` is the research rule file plus one rule added by the team: `REMOTE_ACCESS` (screen share / remote-access apps).
 - `data/directory.json` is a **fictional** fixture. A production version would ship a dated, checksummed snapshot of RBI's *DLAs deployed by Regulated Entities* directory, subject to its terms. A listing is not an approval.
 - The pasted message is never stored, logged, uploaded or spoken aloud. `localStorage` holds only the chosen language. "Ask family" shares only the verdict and reasons. Text shared from another app lives only in memory and is dropped after one hand-over.
 
 ## Limitations
 
-- On the blind context pairs KarzNazar still misses 1 of 10 scams and raises 2 false alarms in 10 safety messages: phrasing outside the rules remains the main weakness.
+- Phrasing outside the rules remains the main weakness: first-run recall was 9/10 on blind set 1 but only 5/10 on blind set 2. Every number after a fix is a development number.
 - The loan cost analyser reads only amounts written in the message; it does not compute APR, EMI schedules or compounding, and phrasing it does not recognise is reported as "not stated".
 - Rules and weights are design choices and have not been statistically calibrated. Tamil and Telugu keyword seeds exist but are not tested.
 - The URL check cannot see redirects, page content or domain age, because the problem statement says links must never be opened.
 - Sender ID / DLT header checks are not implemented, since a pasted text does not carry trustworthy sender metadata.
-- Not validated with real users or real scam messages. The hackathon requires dummy data, so every test message is synthetic and written by the team; the 100% figures on development sets are **not** real-world accuracy. The honest numbers are the blind set (9/10 warned, 2/10 false alarms) and the first-run language test (5/12 consistent). The next step is an authorised evaluation on anonymised messages from a bank, NBFC or cybercrime-cell partner, with an independent annotator, run once and reported as-is.
+- Not validated with real users or real scam messages. The hackathon requires dummy data, so every test message is synthetic and written by the team; the 100% figures on development sets are **not** real-world accuracy. The honest numbers are the first runs of the two blind sets (9/10 and 5/10 warned, 2/10 false alarms each) and the first-run language test (5/12 consistent). Anyone can run their own independent check with the *Test it with your own messages* box on the evaluation page. The next step is an authorised evaluation on anonymised messages from a bank, NBFC or cybercrime-cell partner, with an independent annotator, run once and reported as-is.
 - "Not enough information" is also shown for 2 of 10 genuine-style messages in the blind set; it is counted as *no warning* in all metrics.
 - `ADVANCE_FEE` and `PERSONAL_PAYMENT` weights differ from the original research file (7 instead of 5 / 6); `REMOTE_ACCESS` is a team-added rule.
 

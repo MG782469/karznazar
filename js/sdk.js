@@ -9,7 +9,7 @@ import { analyze } from "./engine.js";
 import { loadModel } from "./model.js";
 import { UI, REASONS } from "./i18n.js";
 
-const LEVEL = { HIGH: "high", CAUTION: "check", FEW_SIGNS: "low", OUT_OF_SCOPE: "n/a", EMPTY: "n/a", TOO_LONG: "n/a" };
+const LEVEL = { HIGH: "high", CAUTION: "check", NEED_INFO: "unclear", FEW_SIGNS: "low", OUT_OF_SCOPE: "n/a", EMPTY: "n/a", TOO_LONG: "n/a" };
 
 export async function createGuard({ base = new URL("../", import.meta.url).href, lang = "en", useModel = true } = {}) {
   const get = (p) => fetch(new URL(p, base)).then((r) => r.json());

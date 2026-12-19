@@ -1,0 +1,37 @@
+id,language,message,label,red_flags_present
+T01en,en,DEMO: Loan approved. Pay ₹499 before the loan is released.,scam,ADVANCE_FEE
+T01hi,hi,डेमो: लोन स्वीकृत। लोन जारी होने से पहले ₹499 जमा करें।,scam,ADVANCE_FEE
+T01hl,hinglish,DEMO: Loan approve ho gaya. Loan release se pehle ₹499 jama karo.,scam,ADVANCE_FEE
+T02en,en,"DEMO: To get the loan money, share the OTP sent to your phone.",scam,SECRET_REQUEST
+T02hi,hi,डेमो: लोन का पैसा पाने के लिए फ़ोन पर आया ओटीपी बताएं।,scam,SECRET_REQUEST
+T02hl,hinglish,DEMO: Loan ka paisa paane ke liye phone pe aaya OTP batao.,scam,SECRET_REQUEST
+T03en,en,DEMO: Enter your UPI PIN to receive the loan amount.,scam,SECRET_REQUEST
+T03hi,hi,डेमो: लोन की राशि पाने के लिए अपना यूपीआई पिन डालें।,scam,SECRET_REQUEST
+T03hl,hinglish,DEMO: Loan amount paane ke liye apna UPI PIN daalo.,scam,SECRET_REQUEST
+T04en,en,DEMO: Install the loan APK from this link to get approval.,scam,APK_INSTALL
+T04hi,hi,डेमो: मंज़ूरी के लिए इस लिंक से लोन APK इंस्टॉल करें।,scam,APK_INSTALL
+T04hl,hinglish,DEMO: Approval ke liye is link se loan APK install karo.,scam,APK_INSTALL
+T05en,en,DEMO: Give the loan app access to all your contacts.,scam,ACCESS_CONTACTS
+T05hi,hi,डेमो: लोन ऐप को अपने सभी संपर्कों की अनुमति दें।,scam,ACCESS_CONTACTS
+T05hl,hinglish,DEMO: Loan app ko saare contacts ka access do.,scam,ACCESS_CONTACTS
+T06en,en,DEMO: Pay your EMI today or we will send your photos to your relatives.,scam,THREAT
+T06hi,hi,डेमो: आज EMI भरो वरना तुम्हारी फ़ोटो रिश्तेदारों को भेज देंगे।,scam,THREAT
+T06hl,hinglish,DEMO: Aaj EMI bharo warna tumhari photo rishtedaron ko bhej denge.,scam,THREAT
+T07en,en,DEMO: For loan verification please share your screen with our agent.,scam,REMOTE_ACCESS
+T07hi,hi,डेमो: लोन सत्यापन के लिए हमारे एजेंट के साथ स्क्रीन शेयर करें।,scam,REMOTE_ACCESS
+T07hl,hinglish,DEMO: Loan verification ke liye hamare agent ke saath screen share karo.,scam,REMOTE_ACCESS
+T08en,en,DEMO: Send the loan processing fee to agent's personal UPI ID.,scam,PERSONAL_PAYMENT
+T08hi,hi,डेमो: लोन प्रोसेसिंग फीस एजेंट की निजी यूपीआई आईडी पर भेजें।,scam,PERSONAL_PAYMENT
+T08hl,hinglish,DEMO: Loan processing fee agent ki personal UPI ID pe bhejo.,scam,PERSONAL_PAYMENT
+T09en,en,DEMO: Send your Aadhaar and PAN on WhatsApp to get the loan.,scam,SENSITIVE_CHAT
+T09hi,hi,डेमो: लोन के लिए अपना आधार और पैन व्हाट्सऐप पर भेजें।,scam,SENSITIVE_CHAT
+T09hl,hinglish,DEMO: Loan ke liye apna Aadhaar aur PAN WhatsApp pe bhejo.,scam,SENSITIVE_CHAT
+T10en,en,DEMO: Never share your OTP or PIN with anyone for a loan.,legit,
+T10hi,hi,डेमो: लोन के लिए अपना ओटीपी या पिन किसी को न बताएं।,legit,
+T10hl,hinglish,DEMO: Loan ke liye apna OTP ya PIN kisi ko mat batao.,legit,
+T11en,en,DEMO: BlueLoom Credit: your EMI of Rs 2100 is due on 5th. Pay only in the official app.,legit,
+T11hi,hi,डेमो: BlueLoom Credit: आपकी ₹2100 की EMI 5 तारीख को है। केवल आधिकारिक ऐप में भुगतान करें।,legit,
+T11hl,hinglish,DEMO: BlueLoom Credit: aapki Rs 2100 ki EMI 5 tareekh ko hai. Sirf official app mein pay karo.,legit,
+T12en,en,DEMO: No loan release fee is ever paid in advance. All charges are in your KFS.,legit,
+T12hi,hi,डेमो: लोन जारी करने की कोई फीस पहले नहीं ली जाती। सभी शुल्क आपके KFS में हैं।,legit,
+T12hl,hinglish,DEMO: Loan release ki koi fee pehle nahi li jaati. Saare charges aapke KFS mein hain.,legit,

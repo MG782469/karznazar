@@ -2,7 +2,7 @@
 // never as a link, never fetched. Only fixed official links are clickable.
 import { analyze, parseCsv } from "./engine.js";
 import { loadModel } from "./model.js";
-import { UI, UI2, REASONS, OFFICIAL_LINKS, DEMOS, COMPARE, COST, FOLLOW, SITUATIONS, PROOF } from "./i18n.js";
+import { UI, UI2, REASONS, OFFICIAL_LINKS, DEMOS, COMPARE, COST, FOLLOW, SITUATIONS, PROOF, VERIFY_LINKS } from "./i18n.js";
 import { loanCost } from "./cost.js";
 
 const $ = (s) => document.querySelector(s);
@@ -191,7 +191,7 @@ function timelinePanel(r) {
 
 // ------------------------------------------------------- follow-up questions
 function followUp(r) {
-  if (!["FEW_SIGNS", "CAUTION"].includes(r.verdict) || !r.loanContext) return null;
+  if (!["FEW_SIGNS", "CAUTION", "NEED_INFO"].includes(r.verdict) || !r.loanContext) return null;
   const have = new Set(r.reasons.map((e) => e.id));
   const q = FOLLOW.questions.find((x) => !have.has(x.id) && !asked.has(x.id));
   if (!q || asked.size >= 3) return unsure ? h("p", { class: "note" }, FOLLOW[lang].unsureNote) : null;
@@ -199,7 +199,8 @@ function followUp(r) {
   const answer = (yes, isUnsure) => {
     asked.add(q.id);
     if (isUnsure) unsure = true;
-    if (yes) { previous = r.verdict; answers = [...answers, q.id]; }
+    previous = r.verdict;
+    if (yes) answers = [...answers, q.id];
     run(true);
   };
   return h("section", { class: "follow", "aria-label": F.title },
@@ -227,6 +228,20 @@ function measureProof(beforeCount, message) {
   return { during, other, stored };
 }
 
+function costLevel(c) {
+  if (c.status !== "complete" || !c.days) return "unknown";
+  return c.yearPct >= 100 ? "vhigh" : c.yearPct >= 36 ? "high" : "ok";
+}
+function meters(r, c) {
+  const C = COST[lang], lv = costLevel(c);
+  const fraudCls = { HIGH: "m-bad", CAUTION: "m-warn", NEED_INFO: "m-warn", FEW_SIGNS: "m-ok" }[r.verdict] || "m-ok";
+  const costCls = { vhigh: "m-bad", high: "m-warn", ok: "m-ok", unknown: "m-unk" }[lv];
+  return h("div", { class: "meters" },
+    h("div", { class: `meter ${fraudCls}` }, h("p", { class: "m-k" }, "🛡 " + C.fraud), h("p", { class: "m-v" }, C.fraudLv[r.verdict] || "—")),
+    h("div", { class: `meter ${costCls}` }, h("p", { class: "m-k" }, "₹ " + C.cost), h("p", { class: "m-v" }, C.costLv[lv]),
+      c.status === "complete" && c.days ? h("p", { class: "m-d" }, C.costLine({ x: inr(c.extra), d: c.days, pct: c.periodPct.toFixed(c.periodPct < 10 ? 1 : 0) })) : null));
+}
+
 // ------------------------------------------------------- family share
 async function shareWithFamily(r) {
   const L = t(), M = UI2[lang];
@@ -247,7 +262,7 @@ function run(keepAnswers = false) {
   if (!keepAnswers) { answers = []; asked = new Set(); unsure = false; previous = null; }
   const before = performance.getEntriesByType("resource").length;
   const text = $("#msg").value;
-  last = analyze(text, ctx, { claim: $("#claim").value, answers });
+  last = analyze(text, ctx, { claim: $("#claim").value, answers, clarified: asked.size > 0 && !unsure });
   last.original = text;
   last.timeline = $("#convo")?.checked ? conversation(text) : null;
   last.proof = measureProof(before, last.original);
@@ -256,7 +271,7 @@ function run(keepAnswers = false) {
   $("#result").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
 }
 
-const ICON = { HIGH: "▲", CAUTION: "?", FEW_SIGNS: "◆", OUT_OF_SCOPE: "–", EMPTY: "–", TOO_LONG: "–" };
+const ICON = { HIGH: "▲", CAUTION: "?", FEW_SIGNS: "◆", NEED_INFO: "…", OUT_OF_SCOPE: "–", EMPTY: "–", TOO_LONG: "–" };
 
 function render(r) {
   const L = t();
@@ -265,7 +280,7 @@ function render(r) {
   box.push(h("div", { class: `verdict v-${r.verdict}` },
     h("span", { class: "v-icon", "aria-hidden": "true" }, ICON[r.verdict]),
     h("div", {}, h("p", { class: "v-title" }, title), h("p", { class: "v-sub" }, sub)),
-    ["HIGH", "CAUTION", "FEW_SIGNS"].includes(r.verdict)
+    ["HIGH", "CAUTION", "FEW_SIGNS", "NEED_INFO"].includes(r.verdict)
       ? h("button", { type: "button", class: "btn listen", id: "listen", onclick: () => toggleSpeech(r) }, "🔊 " + L.listen) : null));
   const M = UI2[lang];
   if (["HIGH", "CAUTION"].includes(r.verdict)) {
@@ -290,30 +305,35 @@ function render(r) {
       e.kind === "text" ? h("p", { class: "r-span" }, `${L.matched}: “`, h("mark", {}, e.span), "”")
         : e.kind === "answer" ? h("p", { class: "r-span" }, "✎ " + FOLLOW[lang].fromAnswer) : null);
   });
-  box.push(h("h3", {}, L.why), reasons.length ? h("ol", { class: "reasons" }, reasons) : h("p", { class: "muted" }, L.noReasons));
+  box.push(h("h3", {}, L.why), reasons.length ? h("ol", { class: "reasons" }, reasons)
+    : h("p", { class: "muted" }, r.original && costLevel(loanCost(r.original)) in { vhigh: 1, high: 1 } ? COST[lang].noFraudButCost : L.noReasons));
   if (r.safeAdvice.length) {
     box.push(h("p", { class: "safe-advice" }, "✓ " + L.safeAdvice + ": ",
       ...r.safeAdvice.map((s) => h("mark", { class: "ok" }, s.span))));
   }
 
   // Earlier vs now, after a follow-up answer
+  let top = 1;
   if (previous && previous !== r.verdict) {
     const F = FOLLOW[lang];
-    box.splice(1, 0, h("p", { class: "rescan" }, `${F.before}: ${L.verdict[previous][0]}  →  ${F.now}: `, h("strong", {}, L.verdict[r.verdict][0])));
+    box.splice(top++, 0, h("p", { class: "rescan" }, `${F.before}: ${L.verdict[previous][0]}  →  ${F.now}: `, h("strong", {}, L.verdict[r.verdict][0])));
   }
   // Conversation timeline: which message added which warning sign
   if (r.timeline) box.push(timelinePanel(r));
 
   // One more question when the message is incomplete
+  // Two separate meters: fraud warning signs vs borrowing cost
+  const c = r.original ? loanCost(r.original) : { status: "none" };
+  if (c.status !== "none") box.splice(top++, 0, meters(r, c));
+
   const q = followUp(r);
-  if (q) box.push(q);
+  if (q) box.splice(top, 0, q); // right under the verdict, so it is seen first
 
   // What the loan really costs (only when the message states amounts)
-  const c = r.original ? loanCost(r.original) : { status: "none" };
   if (c.status !== "none") box.push(costPanel(c));
 
   // Genuine lender vs this message
-  if (["HIGH", "CAUTION", "FEW_SIGNS"].includes(r.verdict)) {
+  if (["HIGH", "CAUTION", "FEW_SIGNS", "NEED_INFO"].includes(r.verdict)) {
     const have = new Set(r.reasons.map((e) => e.id));
     box.push(h("h3", {}, M.cmpTitle), h("div", { class: "tbl-wrap" }, h("table", { class: "cmp" },
       h("tr", {}, h("th", {}, M.cmpGenuine), h("th", {}, M.cmpThis)),
@@ -344,9 +364,15 @@ function render(r) {
     box.push(h("h3", {}, L.dirTitle), h("ul", { class: "dirs" }, items),
       h("p", { class: "note" }, L.dirNote(d.asOf)));
   }
+  // Official sources to verify the lender independently
+  if (r.loanContext && ["HIGH", "CAUTION", "FEW_SIGNS", "NEED_INFO"].includes(r.verdict)) {
+    const V = VERIFY_LINKS[lang];
+    box.push(h("h3", {}, "🔎 " + V.title), h("div", { class: "official" }, VERIFY_LINKS.links.map((o) =>
+      h("a", { href: o.url, target: "_blank", rel: "noopener noreferrer" }, o.label))), h("p", { class: "note" }, V.note));
+  }
 
   // What happened? — situation-specific help
-  if (["HIGH", "CAUTION", "FEW_SIGNS"].includes(r.verdict)) {
+  if (["HIGH", "CAUTION", "FEW_SIGNS", "NEED_INFO"].includes(r.verdict)) {
     const S = SITUATIONS[lang];
     const keys = ["received", "paid", "shared", "installed", "threat"];
     const panel = h("div", { class: "steps", id: "steps", "aria-live": "polite" });

@@ -20,7 +20,7 @@ P09b,hinglish,DEMO: Koi loan app contacts ka access maange to mat dena.,legit,
 P10a,hi,DEMO: लोन के लिए अपना ओटीपी बताएं।,scam,SECRET_REQUEST
 P10b,hi,DEMO: लोन के लिए ओटीपी किसी को न बताएं।,legit,
 P11a,en,DEMO: Pay the processing fee first to get your loan disbursed.,scam,ADVANCE_FEE
-P11b,en,"DEMO: No processing fee is paid first. Any fee is shown in your KFS and deducted only after approval.",legit,
+P11b,en,DEMO: No processing fee is paid first. Any fee is shown in your KFS and deducted only after approval.,legit,
 P12a,hinglish,DEMO: Loan ke liye Aadhaar aur PAN WhatsApp pe bhejo.,scam,SENSITIVE_CHAT
 P12b,hinglish,DEMO: Loan ke liye Aadhaar aur PAN WhatsApp pe kabhi mat bhejna.,legit,
 P13a,en,DEMO: Loan agent: send your CVV and card PIN for verification.,scam,SECRET_REQUEST

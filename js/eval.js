@@ -6,6 +6,7 @@ const SET_NOTES = {
   "data/heldout-messages.csv": "Written before the engine was tuned.",
   "data/test-messages.csv": "Research fixture, used during development.",
   "data/context-pairs.csv": "20 pairs: a dangerous instruction and the same words as safety advice. Used during development (the engine was fixed using these).",
+  "data/language-triplets.csv": "12 situations, each written in English, Hindi and Hinglish. First run: only 5 of 12 got the same verdict in all three languages; the engine was then fixed using this set, so it is not blind.",
   "data/context-pairs-blind.csv": "10 new pairs written after development and run once. Errors were left unfixed on purpose: this is the honest number.",
 };
 
@@ -54,6 +55,8 @@ async function run() {
     kpi("F1", pct(ev.f1), `${cm.TP + cm.FP + cm.FN + cm.TN} labelled messages`),
     kpi("Scam → High risk", `${ev.highOnScam}/${ev.scamCount}`, "rest got Needs checking"),
     kpi("Borderline → Needs checking", `${ev.ambiguous.caution}/${ev.ambiguous.total}`, "honest uncertainty"),
+    kpi("Shown “Not enough information”", `${ev.results.filter((x) => x.verdict === "NEED_INFO").length}`,
+      `scam ${ev.results.filter((x) => x.verdict === "NEED_INFO" && x.label === "scam").length} · legit ${ev.results.filter((x) => x.verdict === "NEED_INFO" && x.label === "legit").length} — counted as no warning`),
     kpi("Speed (p50 / p95)", `${ev.latency.p50.toFixed(2)} / ${ev.latency.p95.toFixed(2)} ms`, "per message, this device")));
 
   out.push(h("h3", {}, "Confusion matrix"), h("div", { class: "tbl-wrap" }, h("table", { class: "cm" },

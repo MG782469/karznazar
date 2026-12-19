@@ -158,4 +158,19 @@ test("loan cost never invents missing numbers or reads phone numbers", () => {
   assert.equal(loanCost("DEMO: BlueLoom EMI of Rs. 2,100 due on 5th. Call 9876543210.").status, "none");
 });
 
+test("every data CSV parses into well-formed rows (no broken quoting)", () => {
+  for (const f of ["test-messages.csv", "heldout-messages.csv", "context-pairs.csv", "context-pairs-blind.csv", "language-triplets.csv"]) {
+    for (const r of parseCsv(read("data/" + f))) {
+      assert.ok(/^[A-Z]+[0-9]+[a-z]*$/.test(r.id), `${f}: bad id ${r.id}`);
+      assert.ok(["scam", "legit", "borderline"].includes(r.label), `${f} ${r.id}: label "${r.label}" — message probably has an unquoted comma`);
+      assert.ok(r.message.length > 10, `${f} ${r.id}: message cut short`);
+    }
+  }
+});
+test("same message in English, Hindi and Hinglish gets the same verdict", () => {
+  const groups = {};
+  for (const r of parseCsv(read("data/language-triplets.csv"))) (groups[r.id.slice(0, 3)] ??= []).push(v(r.message).verdict);
+  for (const [g, vs] of Object.entries(groups)) assert.equal(new Set(vs).size, 1, `${g}: ${vs.join(" / ")}`);
+});
+
 console.log(`${passed} tests passed${process.exitCode ? " (with failures)" : ""}`);

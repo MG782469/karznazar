@@ -22,6 +22,7 @@ export const UI = {
       HIGH: ["High risk", "Do not pay, share codes or install anything."],
       CAUTION: ["Needs checking", "Verify the lender yourself before you do anything."],
       FEW_SIGNS: ["Few warning signs", "This is NOT a guarantee that the message is genuine."],
+      NEED_INFO: ["Not enough information yet", "Do not decide yet. Answer the question below first."],
       OUT_OF_SCOPE: ["Not a loan message", "This checker only understands loan-related messages."],
       EMPTY: ["Nothing to check", "Paste a message first."],
       TOO_LONG: ["Message too long", "Paste a shorter sample (max 4,000 characters)."],
@@ -79,6 +80,7 @@ export const UI = {
       HIGH: ["ज़्यादा जोखिम", "पैसे न भेजें, कोड न बताएं, कुछ इंस्टॉल न करें।"],
       CAUTION: ["जांच ज़रूरी है", "कुछ भी करने से पहले ऋणदाता की खुद पुष्टि करें।"],
       FEW_SIGNS: ["कम चेतावनी संकेत", "इसका मतलब यह नहीं कि मैसेज असली है।"],
+      NEED_INFO: ["अभी जानकारी कम है", "अभी फ़ैसला न लें। पहले नीचे के सवाल का जवाब दें।"],
       OUT_OF_SCOPE: ["यह लोन मैसेज नहीं है", "यह जांच केवल लोन से जुड़े मैसेज समझती है।"],
       EMPTY: ["जांचने को कुछ नहीं", "पहले मैसेज पेस्ट करें।"],
       TOO_LONG: ["मैसेज बहुत लंबा है", "छोटा मैसेज डालें (अधिकतम 4,000 अक्षर)।"],
@@ -136,6 +138,7 @@ export const UI = {
       HIGH: ["Risk zyada hai", "Abhi payment mat karo, code mat batao, kuch install mat karo."],
       CAUTION: ["Pehle verify karo", "Kuch bhi karne se pehle lender ko khud verify karo."],
       FEW_SIGNS: ["Kam warning signs", "Iska matlab ye nahi ki message asli hai."],
+      NEED_INFO: ["Abhi jaankari kam hai", "Abhi faisla mat lo. Pehle neeche ke sawaal ka jawab do."],
       OUT_OF_SCOPE: ["Ye loan message nahi hai", "Ye checker sirf loan wale messages samajhta hai."],
       EMPTY: ["Check karne ko kuch nahi", "Pehle message paste karo."],
       TOO_LONG: ["Message bahut lamba hai", "Chhota message daalo (max 4,000 characters)."],
@@ -263,6 +266,11 @@ export const PROOF = {
 // Loan cost panel
 export const COST = {
   en: {
+    fraud: "Fraud warning signs", cost: "Borrowing cost",
+    fraudLv: { HIGH: "High", CAUTION: "Some — check first", FEW_SIGNS: "Few found", NEED_INFO: "Unclear — need answers" },
+    costLv: { vhigh: "Extremely high", high: "High", ok: "Within a usual range", unknown: "Not enough figures" },
+    costLine: (c) => `₹${c.x} extra in ${c.d} days = ${c.pct}% of the money you get`,
+    noFraudButCost: "No fraud warning signs found — but look at the cost below before you agree.",
     title: "What this loan really costs", advertised: "Loan amount shown", fees: "Charges cut from it",
     received: "Money you actually get", computed: "(worked out)", repay: "You must repay", days: "Time to repay",
     extra: "Extra you pay", daysUnit: (d) => `${d} days`, missing: "Not stated in the message",
@@ -273,6 +281,11 @@ export const COST = {
     partial: "Some figures are missing, so the full cost cannot be worked out. Ask for the Key Facts Statement (KFS).",
   },
   hi: {
+    fraud: "धोखे के संकेत", cost: "लोन का खर्च",
+    fraudLv: { HIGH: "ज़्यादा", CAUTION: "कुछ — पहले जांचें", FEW_SIGNS: "कम मिले", NEED_INFO: "साफ़ नहीं — जवाब चाहिए" },
+    costLv: { vhigh: "बहुत ज़्यादा", high: "ज़्यादा", ok: "सामान्य दायरे में", unknown: "पूरे आंकड़े नहीं" },
+    costLine: (c) => `${c.d} दिन में ₹${c.x} अतिरिक्त = मिली राशि का ${c.pct}%`,
+    noFraudButCost: "धोखे का कोई संकेत नहीं मिला — लेकिन हाँ कहने से पहले नीचे खर्च देखें।",
     title: "इस लोन का असली खर्च", advertised: "दिखाई गई लोन राशि", fees: "काटे जाने वाले शुल्क",
     received: "आपको असल में मिलेंगे", computed: "(हिसाब से)", repay: "आपको लौटाने होंगे", days: "लौटाने का समय",
     extra: "आप अतिरिक्त देंगे", daysUnit: (d) => `${d} दिन`, missing: "मैसेज में नहीं लिखा",
@@ -283,6 +296,11 @@ export const COST = {
     partial: "कुछ आंकड़े नहीं दिए गए, इसलिए पूरा खर्च नहीं निकाला जा सकता। Key Facts Statement (KFS) मांगें।",
   },
   hinglish: {
+    fraud: "Dhokhe ke sanket", cost: "Loan ka kharcha",
+    fraudLv: { HIGH: "Zyada", CAUTION: "Kuch — pehle check karo", FEW_SIGNS: "Kam mile", NEED_INFO: "Saaf nahi — jawab chahiye" },
+    costLv: { vhigh: "Bahut zyada", high: "Zyada", ok: "Normal range mein", unknown: "Poore figures nahi" },
+    costLine: (c) => `${c.d} din mein ₹${c.x} extra = mile hue paise ka ${c.pct}%`,
+    noFraudButCost: "Dhokhe ka koi sanket nahi mila — lekin haan bolne se pehle neeche kharcha dekho.",
     title: "Is loan ka asli kharcha", advertised: "Dikhaya gaya loan amount", fees: "Kaate jaane wale charges",
     received: "Aapko asal mein milenge", computed: "(hisaab se)", repay: "Aapko lautane honge", days: "Lautane ka time",
     extra: "Aap extra denge", daysUnit: (d) => `${d} din`, missing: "Message mein nahi likha",
@@ -451,6 +469,18 @@ export const REASONS = {
     hi: ["भाषा धोखाधड़ी वाले मैसेज जैसी है", "फ़ोन पर चलने वाले छोटे मॉडल ने भाषा पर ध्यान दिलाया। कोई नियम सीधे नहीं मिला, इसलिए पहले जांचें।"],
     hinglish: ["Language scam wale messages jaisi hai", "Phone pe chalne wale chhote model ne language flag ki. Koi rule exactly match nahi hua, isliye pehle verify karo."],
   },
+};
+
+// Official places to check a lender yourself (opened only when the user taps them).
+export const VERIFY_LINKS = {
+  links: [
+    { label: "RBI — List of Digital Lending Apps", url: "https://data.rbi.org.in/BOE/OpenDocument/opendoc/custom.jsp?iDocID=ARfEgy.WNSVIvFfvSIVmBCw&sIDType=CUID" },
+    { label: "FACE DLA Validator (app name / URL)", url: "https://dla.faceofindia.org/dla/" },
+    { label: "RBI — Registered NBFCs", url: "https://www.rbi.org.in/SCRIPTS/BS_NBFCList.aspx" },
+  ],
+  en: { title: "Check the lender yourself", note: "These open official websites. Type the app or lender name there yourself — KarzNazar never sends your message anywhere. A listing shows the app is linked to a regulated lender; it is not an approval of every message." },
+  hi: { title: "ऋणदाता को खुद जांचें", note: "ये आधिकारिक वेबसाइटें खोलते हैं। वहाँ ऐप या ऋणदाता का नाम खुद लिखें — KarzNazar आपका मैसेज कहीं नहीं भेजता। सूची में होना बताता है कि ऐप किसी विनियमित ऋणदाता से जुड़ा है; हर मैसेज की मंज़ूरी नहीं।" },
+  hinglish: { title: "Lender ko khud check karo", note: "Ye official websites kholte hain. Wahan app ya lender ka naam khud likho — KarzNazar aapka message kahin nahi bhejta. List mein hona batata hai ki app kisi regulated lender se juda hai; har message ki guarantee nahi." },
 };
 
 export const OFFICIAL_LINKS = [

@@ -85,12 +85,16 @@ const PATTERN_RULES = [
   { id: "SECRET_REQUEST", re: /\b(receive|paane|pane|milne|lene|credit|disburse)\b(?:\W+[\p{L}\p{N}]+){0,4}?\W+(upi pin|pin|otp)\b/u },
   { id: "SECRET_REQUEST", re: /\b(otp|upi pin|pin)\b(?:\W+[\p{L}\p{N}]+){0,2}?\W+(daalo|dalo|daaliye|daliye|enter karo|enter karein|likho)\b/u },
   { id: "SECRET_REQUEST", re: /(पाने|मिलने|लेने)(?:\s+\S+){0,4}?\s+(यूपीआई पिन|पिन|ओटीपी)/u },
+  // "Enter your UPI PIN to receive the loan amount"
+  { id: "SECRET_REQUEST", re: /\b(upi pin|pin|otp)\b(?:\W+[\p{L}\p{N}]+){0,2}?\W+(to|for)\W+(receive|get|claim|credit)\b/u },
   { id: "REMOTE_ACCESS", re: /\b(screen)\b(?:\W+[\p{L}\p{N}]+){0,2}?\W+(share|sharing|dikhao)\b/u },
   { id: "SENSITIVE_CHAT", re: /\b(aadhaar|aadhar|pan card|pan|selfie)\b(?:\W+[\p{L}\p{N}]+){0,3}?\W+(bhejo|whatsapp karo|send|share|upload)\b/u },
   { id: "SENSITIVE_CHAT", re: /(आधार|पैन|सेल्फी)(?:\s+\S+){0,2}?\s+(भेजें|भेजो|भेजिए|व्हाट्सऐप)/u },
   { id: "ACCESS_CONTACTS", re: /\b(contacts?|contact list|gallery|photos|call logs?)\b(?:\W+[\p{L}\p{N}]+){0,2}?\W+(access|permission)\b(?:\W+[\p{L}]+){0,1}?\W+(do|de do|dijiye|dein|allow karo|give|grant)\b/u },
-  { id: "ACCESS_CONTACTS", re: /\b(allow|give|grant)\b(?:\W+[\p{L}]+){0,2}?\W+access\W+to\W+(?:[\p{L}]+\W+)?(contacts|gallery|photos|call logs)\b/u },
+  { id: "ACCESS_CONTACTS", re: /\b(allow|give|grant)\b(?:\W+[\p{L}]+){0,3}?\W+access\W+to\W+(?:[\p{L}]+\W+){0,2}?(contacts|gallery|photos|call logs)\b/u },
   { id: "ACCESS_CONTACTS", re: /(संपर्क|कॉन्टैक्ट|गैलरी)(?:\s+\S+){0,3}?\s+(अनुमति|एक्सेस)\s+(दें|दो|दीजिए)/u },
+  { id: "APK_INSTALL", re: /apk(?:\s+\S+){0,2}?\s+(इंस्टॉल|डाउनलोड)/u },
+  { id: "SENSITIVE_CHAT", re: /\b(send|share|upload|bhejo)\b(?:\W+[\p{L}]+){0,3}?\W+(aadhaar|aadhar|pan|selfie)\b(?:\W+[\p{L}]+){0,4}?\W+(whatsapp|telegram|chat)\b/u },
   { id: "APK_INSTALL", re: /\b(install|download)\b(?:\W+[\p{L}\p{N}]+){0,3}?\W+apk\b/u },
   { id: "APK_INSTALL", re: /\bapk\b(?:\W+[\p{L}\p{N}]+){0,2}?\W+(install|download)\b/u },
   { id: "THREAT", re: /\b(photo|photos|pics)\b(?:\W+[\p{L}\p{N}]+){0,4}?\W+(viral|everyone|contact list|contacts|relatives)\b/u },
@@ -103,6 +107,9 @@ const PATTERN_RULES = [
   // "pehle ₹499 jama karo" / "पहले ₹499 जमा करो": an amount to pay BEFORE the loan
   { id: "ADVANCE_FEE", re: /\bpehle\b(?:\W+[\p{L}]+){0,2}?\W+[0-9][0-9,]*(?:\W+[\p{L}\p{N}]+){0,2}?\W+(jama|bhejo|bhej do|pay|transfer|deposit)\b/u },
   { id: "ADVANCE_FEE", re: /पहले(?:\s+\S+){0,2}?\s+₹?\s*[0-9][0-9,]*(?:\s+\S+){0,2}?\s+(जमा|भेजें|भेजो|भुगतान)/u },
+  // English: "Pay ₹499 before the loan is released" / "deposit 999 to unlock funds"
+  { id: "ADVANCE_FEE", re: /\b(pay|deposit|transfer|send)\b(?:\W+[\p{L}\p{N}]+){0,4}?\W+before\b(?:\W+[\p{L}]+){0,3}?\W+(loan|disbursal|disbursement|release|released|approval|credit|credited)\b/u },
+  { id: "ADVANCE_FEE", re: /\b(pay|deposit|transfer|send)\b(?:\W+[\p{L}\p{N}]+){0,4}?\W+(to|for)\W+(release|unlock|activate|get)\b(?:\W+[\p{L}]+){0,2}?\W+(loan|funds|money|amount)\b/u },
   { id: "NO_ASSESSMENT", re: /\b(koi|bina)\s+documents?\b|\bdocuments?\s+nahi\b/u },
   { id: "URGENCY", re: /\b(limited period|aaj raat tak|turant|abhi apply)\b/u },
 ];
@@ -149,7 +156,7 @@ const NEG_RES = NEGATION.map((n) => buildKeywordRe(n, true));
 // Hindi/Hinglish often put the negation AFTER the object: "pehle fee mat dena",
 // "OTP kisi ko na batayein". Only a negation word directly followed by a verb
 // counts, so "OTP bhejo nahi to…" (a threat) is not read as advice.
-const POST_NEG = /^(?:\W+[\p{L}\p{N}]+){0,3}?\W+(mat|nahi|nahin|na|मत|न|नहीं)\s+(chahiye|lagta|hota|dena|do|dijiye|dein|bhejna|bhejo|bhejiye|karna|karo|karein|batana|batao|batayein|share|daalna|daalo|install|दें|दीजिए|देना|भेजें|भेजना|बताएं|बताना|करें|करना|डालें)(?![\p{L}])/u;
+const POST_NEG = /^(?:\W+[\p{L}\p{N}]+){0,3}?\W+(mat|nahi|nahin|na|मत|न|नहीं)\s+(li|lete|leti|liya|lagti|lagta|chahiye|lagta|hota|dena|do|dijiye|dein|bhejna|bhejo|bhejiye|karna|karo|karein|batana|batao|batayein|share|daalna|daalo|install|दें|दीजिए|देना|भेजें|भेजना|बताएं|बताना|करें|करना|डालें)(?![\p{L}])/u;
 function isNegated(text, matchIndex, matchText) {
   const before = text.slice(clauseStart(text, matchIndex), matchIndex);
   const window = before.split(/\s+/).slice(-8).join(" ") + " " + matchText;
@@ -385,6 +392,9 @@ export function checkDirectory(claims, urls, directory) {
 }
 
 // ------------------------------------------------------------- decision
+// Words that ask the reader to finish an unexplained step before getting a loan.
+const PENDING_STEP = /\b(approved|pre-approved|approve ho|verification|verify karo|complete (the|your|remaining)|remaining step|ek step|step baaki|process (complete|pura)|activate|kyc (pending|complete|pura)|release (karne|ke liye|your)|unlock|claim (your|now)|congratulations|badhai)\b|स्वीकृत|मंज़ूर|सत्यापन|प्रक्रिया पूरी|केवाईसी पूरा/u;
+
 export const ML_NET = 0.8;
 const CORRELATED = [["ADVANCE_FEE", "PERSONAL_PAYMENT"], ["APK_INSTALL", "APK_URL"]];
 
@@ -471,6 +481,14 @@ export function analyze(text, ctx, opts = {}) {
   }
   // A loan message whose link destination is hidden (shortener) cannot be checked locally.
   if (verdict === "FEW_SIGNS" && loanContext && urls.some((u) => u.flags.includes("SHORTENER"))) verdict = "CAUTION";
+
+  // Not enough information: a loan message that asks you to finish some step
+  // ("approved — complete verification") with no warning sign AND no verified
+  // lender is not reassuring. Show "need more information" instead of a calm
+  // result, until the user answers the follow-up questions.
+  const dirOk = ["MATCH_NAME_AND_HOST", "MATCH_NAME_ONLY"].includes(dir.status);
+  if (verdict === "FEW_SIGNS" && loanContext && evidence.size === 0 && negated.size === 0 && !dirOk &&
+      !opts.clarified && PENDING_STEP.test(clean)) verdict = "NEED_INFO";
 
   const reasons = [...evidence.values()].sort((a, b) =>
     (hardStops.includes(b.id) - hardStops.includes(a.id)) || (b.weight - a.weight));

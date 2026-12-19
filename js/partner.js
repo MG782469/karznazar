@@ -20,7 +20,7 @@ const INBOX = [
   { from: "+91 70xxxxxx22", time: "Mon", text: "EMI nahi bhari to tumhari photo sab contacts ko viral kar denge." },
 ];
 
-const BADGE = { high: ["▲ High risk", "b-high"], check: ["? Check first", "b-check"], low: ["◆ Few signs", "b-low"], "n/a": ["", ""] };
+const BADGE = { high: ["▲ High risk", "b-high"], check: ["? Check first", "b-check"], unclear: ["… Needs info", "b-check"], low: ["◆ Few signs", "b-low"], "n/a": ["", ""] };
 
 async function main() {
   const guard = await createGuard({ lang: "en" });

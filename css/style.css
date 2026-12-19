@@ -233,3 +233,18 @@ label.convo input { width: 20px; height: 20px; }
 .t-new { margin: 0; font-size: .82rem; font-weight: 650; color: var(--high); }
 .t-grow { font-weight: 700; color: var(--high); background: var(--high-bg); padding: 8px 12px; border-radius: 10px; }
 .t-none { margin: 0; font-size: .82rem; color: var(--muted); }
+.v-NEED_INFO { background: #fff8e1; border-color: #d4a017; color: #6b4e00; }
+.v-NEED_INFO .v-icon { background: #b7860b; border-radius: 50%; }
+
+/* two meters: fraud signs vs borrowing cost */
+.meters { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+@media (max-width: 420px) { .meters { grid-template-columns: 1fr; } }
+.meter { border-radius: 12px; padding: 10px 12px; border: 2px solid; }
+.meter p { margin: 0; }
+.m-k { font-size: .8rem; font-weight: 650; opacity: .85; }
+.m-v { font-size: 1.1rem; font-weight: 800; }
+.m-d { font-size: .82rem; margin-top: 2px !important; font-weight: 600; }
+.m-bad { background: var(--high-bg); border-color: var(--high); color: var(--high); }
+.m-warn { background: var(--caution-bg); border-color: var(--caution); color: var(--caution); }
+.m-ok { background: var(--few-bg); border-color: #8aa0b3; color: var(--few); }
+.m-unk { background: #f3f4f6; border-color: #c4ccd3; color: #4b5563; }

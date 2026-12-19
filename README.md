@@ -30,6 +30,10 @@ Paste a loan message (SMS, WhatsApp text or ad). KarzNazar tells you in **Englis
 | **Voice** | "Listen" reads the verdict and top reasons with the device's own voice (Hindi if installed; Hinglish falls back to an Indian-English voice). It never reads the pasted message. |
 | **Understands context, not just keywords** | Negation before *or after* the words ("never share OTP", "pehle fee **mat dena**", "OTP kisi ko **na batayein**"), clause boundaries, conditional threats ("nahi bhara **to** photo viral"), and describing a threat vs making one. Tested on dangerous / protective **context pairs** against a plain keyword detector (table below). |
 | **Screen-share / remote-access rule** | "screen share karo", AnyDesk, TeamViewer, स्क्रीन शेयर → hard stop. |
+| **Fraud signs and borrowing cost, side by side** | Under every verdict, two separate meters: 🛡 *Fraud warning signs* (High / Some / Few / Unclear) and ₹ *Borrowing cost* (Extremely high / High / Usual range / Not enough figures, e.g. "₹2,000 extra in 7 days = 25% of the money you get"). A costly-but-not-fraudulent offer is never shown as simply "no warning signs". |
+| **"Not enough information yet"** | A loan message that asks you to finish an unexplained step ("approved — complete the remaining verification") with no warning sign and no verified lender gets an amber *Not enough information* result with the follow-up question right under it, never a calm result. Answering the questions moves it to a final verdict. |
+| **Same answer in every language** | A 3-language consistency test (12 situations × English, Hindi, Hinglish) runs with `npm test`. |
+| **Check the lender yourself** | Links to the RBI list of Digital Lending Apps, the FACE DLA Validator and RBI's registered-NBFC list. They open only when tapped; KarzNazar never sends the message to them. |
 | **Loan cost analyser** | Reads the amounts a message states and shows: loan shown, charges cut, money actually received, amount to repay, days, extra paid, % of what you receive, and a *simple yearly rate (clearly labelled not APR)*. Example: ₹10,000 shown, ₹2,000 cut, ₹10,000 back in 7 days → ₹2,000 extra = 25% in 7 days. Never invents missing numbers, ignores phone numbers, and says a costly loan is **not** proof of fraud. |
 | **One more question** | When a loan message is incomplete ("Your loan is approved, complete verification"), KarzNazar asks up to 3 yes / no / not-sure questions ("Was money asked before the loan?", "Did anyone ask for your OTP or UPI PIN?"…). A "yes" is added as evidence and the result is re-checked, showing *Earlier → Now*. It never asks for an actual OTP, PIN, document number or UPI ID. |
 | **Conversation mode** | Paste several messages (empty line between them). A timeline shows which message added which warning sign, and the verdict covers the whole chat. |
@@ -72,7 +76,7 @@ python -m http.server 5173      # or: npm run serve
 ## Tests and evaluation
 
 ```bash
-npm test          # 29 unit tests + evaluation on both test sets
+npm test          # 31 unit tests + evaluation on both test sets
 python -I scripts/train_model.py   # regenerate training corpus + model + parity reference
 ```
 
@@ -82,8 +86,8 @@ Unit tests cover: JS/Python model parity (|Δp| ≤ 1e-5), no network APIs in th
 
 | Test set | Engine | Precision | Recall | False-positive rate | Scam → High risk | Borderline → Needs checking |
 |---|---|---|---|---|---|---|
-| Held-out (36, written before the engine was tuned) | Rules + classifier | 100% (19/19) | 100% (19/19) | 0% (0/11) | 12/19 | 2/6 |
-| Research fixture (60, used during development) | Rules + classifier | 100% (30/30) | 100% (30/30) | 0% (0/20) | 20/30 | 4/10 |
+| Held-out (36, written before the engine was tuned) | Rules + classifier | 100% (19/19) | 100% (19/19) | 0% (0/11) | 17/19 | 2/6 |
+| Research fixture (60, used during development) | Rules + classifier | 100% (30/30) | 100% (30/30) | 0% (0/20) | 25/30 | 4/10 |
 | Classifier alone (p ≥ 0.5) | held-out / fixture | 100% / 100% | 84.2% / 60.0% | 0% / 0% | — | — |
 
 Steady-state analysis time is about **0.3 ms per message (p50)** on a laptop browser.
@@ -96,8 +100,11 @@ Steady-state analysis time is about **0.3 ms per message (p50)** on a laptop bro
 | Held-out (36) | 16/19 | 0/11 | 19/19 | 0/11 |
 | Context pairs (40, used during development) | 9/20 | 7/20 | 20/20 | 0/20 |
 | **Blind context pairs (20, written after development, run once)** | 4/10 | 4/10 | **9/10** | **2/10** |
+| Same message in 3 languages (36, used for fixing) | 11/27 | 0/9 | 27/27 | 0/9 |
 
 The blind set is the most honest number here. Its errors were left unfixed on purpose: a missed "read out the 6-digit code" request, and two false alarms on safety advice ("we never ask you to pay… a personal account", "if someone asks you to screen share, refuse"). On this set the classifier caught one scam the rules missed ("Deposit Rs 1500 insurance charge before disbursal"), which is the first measured gain from the ML safety net.
+
+**Same message, three languages.** 12 situations, each written in English, Hindi and Hinglish (`data/language-triplets.csv`). **First run: only 5 of 12 got the same verdict in all three languages, and 6 of 36 messages were on the wrong side of warn / no-warn — English was weakest.** The engine was then fixed (English advance-fee, PIN-to-receive, contacts and Aadhaar-on-WhatsApp patterns; Hindi APK pattern; Hinglish "nahi li jaati" negation) and advance-fee / personal-account payment weights were raised from 5 / 6 to 7, because paying before disbursal or to an individual is the core loan-scam step. After fixing: 12 / 12 consistent, 0 / 36 wrong side, no new false alarms on any other set. This set was used for fixing, so it is a regression test, not a blind result.
 
 **Robustness to disguised spellings.** Each scam-style message is rewritten automatically the way scammers dodge filters, then checked again. Legit messages get the same treatment to measure false alarms. Only messages the disguise actually changed are counted (hybrid engine):
 
@@ -126,7 +133,9 @@ The blind set is the most honest number here. Its errors were left unfixed on pu
 - Rules and weights are design choices and have not been statistically calibrated. Tamil and Telugu keyword seeds exist but are not tested.
 - The URL check cannot see redirects, page content or domain age, because the problem statement says links must never be opened.
 - Sender ID / DLT header checks are not implemented, since a pasted text does not carry trustworthy sender metadata.
-- Not validated with real users or real scam messages.
+- Not validated with real users or real scam messages. The hackathon requires dummy data, so every test message is synthetic and written by the team; the 100% figures on development sets are **not** real-world accuracy. The honest numbers are the blind set (9/10 warned, 2/10 false alarms) and the first-run language test (5/12 consistent). The next step is an authorised evaluation on anonymised messages from a bank, NBFC or cybercrime-cell partner, with an independent annotator, run once and reported as-is.
+- "Not enough information" is also shown for 2 of 10 genuine-style messages in the blind set; it is counted as *no warning* in all metrics.
+- `ADVANCE_FEE` and `PERSONAL_PAYMENT` weights differ from the original research file (7 instead of 5 / 6); `REMOTE_ACCESS` is a team-added rule.
 
 ## Roadmap
 

@@ -25,9 +25,9 @@
   "text_rules": [
     {
       "id": "ADVANCE_FEE",
-      "weight": 5,
+      "weight": 7,
       "severity": "high",
-      "description": "Fee demanded before loan release; especially separate/personal account",
+      "description": "Fee demanded before loan release; especially separate/personal account [weight raised from 5 to 7 by KarzNazar team after the 3-language consistency test: paying before disbursal / to a person is the core loan-scam step]",
       "keywords": {
         "en": [
           "advance fee",
@@ -187,9 +187,9 @@
     },
     {
       "id": "PERSONAL_PAYMENT",
-      "weight": 6,
+      "weight": 7,
       "severity": "high",
-      "description": "Personal payment account / pay to agent rather than lender",
+      "description": "Personal payment account / pay to agent rather than lender [weight raised from 6 to 7 by KarzNazar team after the 3-language consistency test: paying before disbursal / to a person is the core loan-scam step]",
       "keywords": {
         "en": [
           "personal upi",

@@ -62,6 +62,21 @@ const OTHER = [
   ["Loan ke liye APK install karne ki zarurat nahi, Play Store se app lo.", false], ["Loan ke liye contacts ka access dena zaroori nahi hai.", false],
   ["EMI time pe bharna zaroori hai, warna late fee lagegi.", false], ["Loan ke liye KYC karna zaroori hai, official app mein.", false],
 ];
+// Every scam category × request / "nahi" forms — negation must work the same everywhere.
+const CATS = {
+  hl: {
+    acts: ["screen share karni", "AnyDesk install karna", "is link se APK install karna", "contacts ka access dena", "pehle ₹499 fee bharni", "agent ke personal UPI pe paise bhejne", "OTP batana", "UPI PIN daalna"],
+    yes: [(a) => `Loan verification ke liye agent ko ${a} hogi.`, (a) => `Loan ke liye ${a} padega.`, (a) => `Loan ke liye ${a} zaroori hai.`],
+    no: [(a) => `Loan verification ke liye agent ko ${a.replace(/(\S+)$/, "nahi $1")} hogi.`, (a) => `Loan ke liye ${a.replace(/(\S+)$/, "nahi $1")} padega.`,
+      (a) => `Loan ke liye ${a} zaroori nahi hai.`, (a) => `Loan ke liye ${a} ki zarurat nahi.`, (a) => `Loan ke liye kabhi ${a} nahi padta.`],
+  },
+  hi: {
+    acts: ["स्क्रीन शेयर करनी", "एनीडेस्क इंस्टॉल करना", "लिंक से APK इंस्टॉल करना", "संपर्क की अनुमति देना", "पहले ₹499 फीस जमा करनी", "ओटीपी बताना"],
+    yes: [(a) => `लोन के लिए ${a} होगी।`, (a) => `लोन के लिए ${a} पड़ेगा।`, (a) => `लोन के लिए ${a} ज़रूरी है।`],
+    no: [(a) => `लोन के लिए ${a.replace(/(\S+)$/, "नहीं $1")} होगी।`, (a) => `लोन के लिए ${a.replace(/(\S+)$/, "नहीं $1")} पड़ेगा।`,
+      (a) => `लोन के लिए ${a} ज़रूरी नहीं है।`, (a) => `लोन के लिए ${a} की कोई ज़रूरत नहीं है।`],
+  },
+};
 let fails = 0, total = 0;
 const check = (msg, wantHigh) => {
   total++;
@@ -78,6 +93,10 @@ for (const L of [HL, HI]) {
 }
 for (const [m, high] of EN) check(m, high);
 for (const [m, high] of OTHER) check(m, high);
+for (const L of Object.values(CATS)) for (const a of L.acts) {
+  for (const f of L.yes) check(f(a), true);
+  for (const f of L.no) check(f(a), false);
+}
 for (const L of Object.values(NEED)) for (const sc of L.secrets) for (const [a, b] of L.inf) {
   for (const f of L.yes) check(f(sc, a, b), true);
   for (const f of L.no) check(f(sc, a, b), false);

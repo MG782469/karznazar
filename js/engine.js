@@ -201,12 +201,12 @@ const NEG_RES = NEGATION.map((n) => buildKeywordRe(n, true));
 // Hindi/Hinglish often put the negation AFTER the object: "pehle fee mat dena",
 // "OTP kisi ko na batayein". Only a negation word directly followed by a verb
 // counts, so "OTP bhejo nahi to…" (a threat) is not read as advice.
-const POST_NEG = /^(?:\W+[\p{L}\p{N}]+){0,3}?\W+(mat|nahi|nahin|na|मत|न|नहीं)\s+(li|lete|leti|liya|lagti|lagta|chahiye|lagta|hota|dena|do|dijiye|dein|bhejna|bhejo|bhejiye|karna|karo|karein|batana|batao|batayein|share|daalna|daalo|install|दें|दीजिए|देना|भेजें|भेजना|बताएं|बताना|करें|करना|डालें)(?![\p{L}])/u;
+const POST_NEG = /^(?:[^\p{L}\p{M}\p{N}]+[\p{L}\p{M}\p{N}]+){0,3}?[^\p{L}\p{M}\p{N}]+(mat|nahi|nahin|na|मत|न|नहीं)\s+(karni|karne|karni hogi|bharni|bharna|bhejne|deni|dene|jama|li|lete|leti|liya|lagti|lagta|chahiye|lagta|hota|dena|do|dijiye|dein|bhejna|bhejo|bhejiye|karna|karo|karein|batana|batao|batayein|share|daalna|daalo|install|दें|दीजिए|देना|देनी|भेजें|भेजना|भेजने|बताएं|बताना|करें|करना|करनी|करने|डालें|जमा)(?![\p{L}])/u;
 const REFUSE_ADVICE_WHO = /\b(koi bhi|agar koi|if anyone|if someone|anyone who|whoever|jo bhi)\b|कोई भी|अगर कोई/u;
 const REFUSE_ADVICE_DO = /\b(mana kar|mana karo|mana karein|refuse|reject|ignore|report|block|shikayat|hang up|phone kaat)\w*|मना कर|शिकायत|रिपोर्ट करें|ब्लॉक करें/u;
 // "OTP batana zaroori nahi hai", "OTP bhejne ki koi zaroorat nahi", "ओटीपी
 // बताना ज़रूरी नहीं है", "not required" — a statement that it is NOT needed.
-const NOT_NEEDED_AFTER = /^(?:[^\p{L}\p{N}.,;!?।]+[\p{L}\p{N}]+){0,2}?[^\p{L}\p{N}.,;!?।]+(?:ki\s+|की\s+)?(?:koi\s+|कोई\s+)?(?:bhi\s+|भी\s+)?(zaroori|zaruri|jaruri|zarori|zaroorat|zarurat|jarurat|jaroorat|required|needed|necessary|ज़रूरी|जरूरी|ज़रूरत|जरूरत|आवश्यक|आवश्यकता)\s+(?:hi\s+|ही\s+)?(nahi|nahin|not|नहीं)/u;
+const NOT_NEEDED_AFTER = /^(?:[^\p{L}\p{M}\p{N}.,;!?।]+[\p{L}\p{M}\p{N}]+){0,3}?[^\p{L}\p{M}\p{N}.,;!?।]+(?:ki\s+|की\s+)?(?:koi\s+|कोई\s+)?(?:bhi\s+|भी\s+)?(zaroori|zaruri|jaruri|zarori|zaroorat|zarurat|jarurat|jaroorat|required|needed|necessary|ज़रूरी|जरूरी|ज़रूरत|जरूरत|आवश्यक|आवश्यकता)\s+(?:hi\s+|ही\s+)?(nahi|nahin|not|नहीं)/u;
 const NOT_NEEDED_BEFORE = /\b(no need to|not required to|not need to|don't need to|do not need to|need not|never need to|never required to)\b[^.!?।]*$/u;
 function isNegated(text, matchIndex, matchText) {
   const before = text.slice(clauseStart(text, matchIndex), matchIndex);

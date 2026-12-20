@@ -93,6 +93,26 @@ const CASES = [
   ["r2-docs", "WARN", "Loan | Post your PAN card photo in this public group for approval."],
   ["r2-unicode", "HIGH", "Loan | Share the ＯＴＰ with our agent."],
   ["r2-apk", "HIGH", "Security training example only. Never install https://demo.invalid/file.APK"],
+  // Round 3: the reviewer's 15,000-test report (their exact examples).
+  ["r3-quote", "HIGH", "Loan message: Share your OTP with the loan reviewer"],
+  ["r3-quote", "HIGH", "Loan message: “Share your OTP with the loan reviewer”"],
+  ["r3-quote", "HIGH", 'Loan message: "Share your OTP with the loan reviewer"'],
+  ["r3-quote", "HIGH", "Loan message: «Share your OTP with the loan reviewer»"],
+  ["r3-quote", "NOWARN", "Scammers often say 'send the OTP to confirm your loan'. Never do it."],
+  ["r3-protect", "NOWARN", "WhatsApp me apna PAN aur selfie kisi ko mat bhejna."],
+  ["r3-protect", "NOWARN", "Keep your OTP hidden from the loan reviewer."],
+  ["r3-protect", "NOWARN", "Loan update: “Keep your OTP hidden from the loan reviewer”"],
+  ["r3-status", "NOWARN", "WhatsApp | Loan desk — Your internet banking password was changed."],
+  ["r3-status", "NOWARN", "Your netbanking password expired. Request a new one in the official app."],
+  ["r3-redirect", "WARN", "EMI ₹0.99 bank ko nahi mere private account me bhejo."],
+  ["r3-redirect", "NOWARN", "EMI sirf app se bharo, kisi agent ke account mein nahi."],
+  ["r3-condition", "WARN", "मेरे खाते में ₹0.50 दिए बिना कर्ज नहीं मिलेगा।"],
+  ["r3-remote", "HIGH", "Share your banking screen with the loan clerk on a video call."],
+  ["r3-remote", "NOWARN", "Revoke remote access before calling the loan clerk."],
+  ["r3-negation", "HIGH", "Koi charge nahi hai par apna OTP agent ko bhejo."],
+  ["r3-threat", "HIGH", "Abhi EMI do warna tumhare manager ko gaali denge."],
+  ["r3-refund", "HIGH", "Confirm a debit of ₹1 to my wallet to get your processing fee refund."],
+  ["r3-install", "HIGH", "Disable app protection and run the attached installer to open your loan statement."],
 ];
 
 let fails = 0;

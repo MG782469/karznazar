@@ -1,13 +1,13 @@
 // Offline support: precaches ONLY the app's own static files.
 // It never caches or requests anything derived from user input.
-const VERSION = "kn-v12";
+const VERSION = "kn-v13";
 const ASSETS = [
   "./", "index.html", "eval.html", "manifest.json", "icons/icon.svg", "css/style.css",
   "practice.html", "partner.html", "css/partner.css",
   "js/app.js", "js/engine.js", "js/intent.js", "js/model.js", "js/i18n.js", "js/metrics.js", "js/eval.js",
   "js/practice.js", "js/partner.js", "js/sdk.js", "js/cost.js", "js/numwords.js",
   "data/rules.json", "data/directory.json", "data/model.json",
-  "data/test-messages.csv", "data/heldout-messages.csv", "data/context-pairs.csv", "data/context-pairs-blind.csv", "data/language-triplets.csv", "data/blind-2.csv", "data/fresh-3.csv", "data/blind-4.csv",
+  "data/test-messages.csv", "data/heldout-messages.csv", "data/context-pairs.csv", "data/context-pairs-blind.csv", "data/language-triplets.csv", "data/blind-2.csv", "data/fresh-3.csv", "data/blind-4.csv", "data/blind-5.csv",
 ];
 
 self.addEventListener("install", (e) => {

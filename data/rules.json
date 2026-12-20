@@ -531,6 +531,11 @@
       "id": "MALFORMED",
       "weight": 2,
       "description": "Cannot safely parse URL or unsupported scheme; do not navigate"
+    },
+    {
+      "id": "SCRIPT_LINK",
+      "weight": 5,
+      "description": "javascript:/data:/intent:/file: link runs code or opens local content instead of a web page; never tap"
     }
   ],
   "positive_context": [

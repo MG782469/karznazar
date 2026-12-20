@@ -168,7 +168,8 @@ const PATTERN_RULES = [
   { id: "SECRET_REQUEST", re: new RegExp(String.raw`(ओटीपी|यूपीआई पिन|पिन|पासवर्ड|सीवीवी)(?:\s+[^\s।.!?]+){0,3}?\s+(?:${HI_INF})\s+(?:की\s+|का\s+)?(?:कोई\s+)?(?:${HI_NEED})(?!\s+नहीं)`, "u") },
   // ---- secrets: wider request forms ("OTP mere number par bhejo", "reply with your OTP")
   { id: "SECRET_REQUEST", re: new RegExp(String.raw`\b(otp|upi pin|pin|cvv|password)\b(?:[^\p{L}\p{N}.!?।]+[\p{L}\p{M}\p{N}]+){0,5}?[^\p{L}\p{N}.!?।]+(${HL_GIVE})\b`, "u") },
-  { id: "SECRET_REQUEST", re: /\b(reply with|reply|whatsapp|message|text|sms|dm)\b(?:[^\p{L}\p{N}.!?।]+[\p{L}\p{N}]+){0,3}?[^\p{L}\p{N}.!?।]+(otp|upi pin|pin|cvv|password)\b/u },
+  // "WhatsApp | Loan desk — Your password was changed" is a header + a finished event, not "WhatsApp me your password".
+  { id: "SECRET_REQUEST", re: /\b(reply with|reply|whatsapp|message|text|sms|dm)\b(?!\s*[|:—–])(?:[^\p{L}\p{N}.!?।|—–]+[\p{L}\p{N}]+){0,3}?[^\p{L}\p{N}.!?।|—–]+(otp|upi pin|pin|cvv|password)\b(?!\s+(?:was|were|has been|have been|is|got) (?:changed|reset|updated|set|expired|blocked|generated))/u },
   { id: "SECRET_REQUEST", re: /\b(read|tell|say|give)\s+(?:me|us|it|him|her|the caller|the agent|our agent)?\s*(?:out\s+)?(?:the\s+|your\s+)?(otp|upi pin|pin|cvv|password)\b/u },
   { id: "SECRET_REQUEST", re: /(ओटीपी|एटीएम पिन|यूपीआई पिन|पिन|पासवर्ड|सीवीवी)((?:\s+(?!न\s|मत\s|नहीं\s|ना\s)[^\s।.!?]+){0,4}?)\s+(बताइए|बताइये|बताएँ|बताएं|बता दें|बता दीजिए|बता दो|भेजिए|भेजें|भेज दें|भेज दीजिए|दीजिए|दे दीजिए|बोलिए|शेयर करें)(?![\p{L}\p{M}])/u },
   { id: "REMOTE_ACCESS", re: /\bgive\s+(?:us|me|our agent|the agent|him|them)\s+(?:full\s+|remote\s+)?(?:control|access)\b/u },
@@ -403,7 +404,8 @@ export function extractUrls(text) {
   while ((m = BARE_RE.exec(text)) !== null) {
     const inside = taken.some(([a, b]) => m.index >= a && m.index < b);
     if (inside) continue;
-    if (!KNOWN_TLDS.has(m[1].toLowerCase())) continue;
+    // "rb.gy/ab12": a known shortener counts even when its ending is not in our list.
+    if (!KNOWN_TLDS.has(m[1].toLowerCase()) && !SHORTENERS.has(m[0].split("/")[0].toLowerCase())) continue;
     found.push({ raw: trimTrailing(m[0]), hasScheme: false });
   }
   return found.slice(0, LIMITS.maxUrls);
@@ -447,7 +449,9 @@ export function analyzeUrl(item, directory) {
   const schemeMatch = raw.match(/^([a-z][a-z0-9+.-]*):/i);
   const scheme = item.hasScheme && schemeMatch ? schemeMatch[1].toLowerCase() : null;
   if (scheme && scheme !== "http" && scheme !== "https") {
-    return { raw: item.raw, host: null, registrable: null, flags: ["MALFORMED"], scheme, defanged };
+    // javascript:, data:, vbscript:, intent:, file: run code or open local things, not a web page.
+    const flags = /^(?:javascript|data|vbscript|intent|file)$/.test(scheme) ? ["MALFORMED", "SCRIPT_LINK"] : ["MALFORMED"];
+    return { raw: item.raw, host: null, registrable: null, flags, scheme, defanged };
   }
   let u;
   try {
@@ -464,7 +468,10 @@ export function analyzeUrl(item, directory) {
   if (/^\d{1,3}(\.\d{1,3}){3}$/.test(host) || host.includes(":")) flags.push("IP_HOST");
   let path = u.pathname;
   try { path = decodeURIComponent(path); } catch { /* keep raw */ }
-  if (path.toLowerCase().endsWith(".apk")) flags.push("APK_URL");
+  let query = u.search;
+  try { query = decodeURIComponent(query); } catch { /* keep raw */ }
+  // ".../app.apk" or ".../dl?file=loan.apk": both hand you an installable file.
+  if (path.toLowerCase().endsWith(".apk") || /\.apk(?:$|[&#])/i.test(query)) flags.push("APK_URL");
   if (scheme === "http") flags.push("NO_HTTPS");
   if (SHORTENERS.has(host) || SHORTENERS.has(reg)) flags.push("SHORTENER");
   const firstLabel = reg.split(".")[0];
@@ -733,4 +740,17 @@ export function parseCsv(text) {
   if (field || row.length) { row.push(field); rows.push(row); }
   const [head, ...body] = rows;
   return body.map((r) => Object.fromEntries(head.map((h, i) => [h, r[i] ?? ""])));
+}
+
+// The browser compiles each pattern the first time (and again the second time) it is
+// used, which made the very first check take ~0.5 s. The app calls this once while
+// idle after loading, on built-in synthetic text, so the user's first check is quick.
+const WARM_TEXTS = [
+  "Loan approved! Pay Rs 999 fee first to my UPI, then share the OTP. Install AnyDesk: https://a.example/app.apk",
+  "लोन के लिए ओटीपी और ₹500 शुल्क पहले भेजें। Aadhaar WhatsApp pe bhejo warna photos viral kar denge.",
+  "Hi", "BlueLoom: EMI of Rs 2,000 received. Never share your OTP. Scammers say 'pay a fee first'.",
+  "Loan ₹20,000, fee ₹1,500 katega, haath mein ₹18,500. 30 din baad ₹21,000 lautane hain.",
+];
+export function warmUp(ctx) {
+  for (let i = 0; i < 2; i++) for (const t of WARM_TEXTS) analyze(t, ctx, { useModel: true });
 }

@@ -332,7 +332,7 @@ export const COMPARE = [
     en: "Recovers dues lawfully, never threatens or shames", hi: "कानूनी तरीके से वसूली, कभी धमकी या बदनामी नहीं", hinglish: "Legal tarike se recovery, kabhi dhamki ya badnaami nahi" },
   { ids: ["GUARANTEE", "NO_ASSESSMENT", "FALSE_AUTHORITY"],
     en: "Checks if you can repay; never 'guaranteed' or 'RBI approved' offers", hi: "चुकाने की क्षमता जांचता है; 'पक्का' या 'आरबीआई मंज़ूर' ऑफ़र नहीं", hinglish: "Repay capacity check karta hai; 'pakka' ya 'RBI approved' offer nahi" },
-  { ids: ["DOMAIN_MISMATCH", "BRAND_SUBDOMAIN", "CONFUSABLE", "SHORTENER", "USERINFO", "IP_HOST"],
+  { ids: ["DOMAIN_MISMATCH", "BRAND_SUBDOMAIN", "CONFUSABLE", "SHORTENER", "USERINFO", "IP_HOST", "SCRIPT_LINK"],
     en: "Uses its own official website", hi: "अपनी आधिकारिक वेबसाइट इस्तेमाल करता है", hinglish: "Apni official website use karta hai" },
   { ids: ["SENSITIVE_CHAT", "CHAT_ONLY"],
     en: "Does KYC inside its verified app, not on WhatsApp", hi: "केवाईसी अपने सत्यापित ऐप में, व्हाट्सऐप पर नहीं", hinglish: "KYC apne verified app mein, WhatsApp pe nahi" },
@@ -356,9 +356,9 @@ export const REASONS = {
     hinglish: ["Chat pe Aadhaar, PAN ya selfie maang raha hai", "ID documents sirf lender ke verified app mein do, chat pe kabhi nahi."],
   },
   APK_INSTALL: {
-    en: ["Asks you to install an app from a link (APK)", "Apps sent in messages can steal your data. Install only from the official app store."],
-    hi: ["लिंक से ऐप (एपीके) इंस्टॉल करने को कह रहा है", "मैसेज से भेजे ऐप आपका डेटा चुरा सकते हैं। केवल आधिकारिक ऐप स्टोर से इंस्टॉल करें।"],
-    hinglish: ["Link se app (APK) install karne ko keh raha hai", "Message se bheje apps data chura sakte hain. Sirf official app store se install karo."],
+    en: ["Asks you to install an app from a link or file, or to switch off phone protection", "Apps sent in messages, and turning off Play Protect or antivirus, let a stranger steal your data. Install only from the official app store."],
+    hi: ["लिंक या फ़ाइल से ऐप इंस्टॉल करने या फ़ोन की सुरक्षा बंद करने को कह रहा है", "मैसेज से भेजे ऐप और प्ले प्रोटेक्ट या एंटीवायरस बंद करना आपका डेटा चोरी करवा सकता है। केवल आधिकारिक ऐप स्टोर से इंस्टॉल करें।"],
+    hinglish: ["Link ya file se app install karne ya phone ki security band karne ko keh raha hai", "Message se bheje apps aur Play Protect ya antivirus band karna data chori karwa sakta hai. Sirf official app store se install karo."],
   },
   APK_URL: {
     en: ["The link is a direct app file (.apk)", "We did not open it. Do not download it."],
@@ -454,6 +454,11 @@ export const REASONS = {
     en: ["Contains a link we could not safely read", "Do not tap it."],
     hi: ["ऐसा लिंक जिसे हम सुरक्षित रूप से पढ़ नहीं सके", "इसे न दबाएं।"],
     hinglish: ["Aisa link jise hum safely padh nahi sake", "Ise tap mat karo."],
+  },
+  SCRIPT_LINK: {
+    en: ["Link runs code instead of opening a website", "javascript:, data: or intent: links can act inside your browser or phone. Never tap them."],
+    hi: ["यह लिंक वेबसाइट नहीं खोलता, कोड चलाता है", "javascript:, data: या intent: लिंक आपके ब्राउज़र या फ़ोन में कुछ भी कर सकते हैं। इन्हें कभी न दबाएं।"],
+    hinglish: ["Ye link website nahi kholta, code chalata hai", "javascript:, data: ya intent: links browser ya phone mein kuch bhi kar sakte hain. Inhe kabhi tap mat karo."],
   },
   ABUSE_TLD: {
     en: ["Website ending is often misused", "A weak signal on its own."],

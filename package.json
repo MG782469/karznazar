@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node tests/engine.test.mjs && node tests/variations.mjs --strict && node tests/consistency.mjs --strict && node tests/review-cases.mjs --strict && node tests/suite5000.mjs --strict && node tests/suite5000b.mjs --strict && node tests/run-eval.mjs",
+    "test": "node tests/engine.test.mjs && node tests/variations.mjs --strict && node tests/consistency.mjs --strict && node tests/review-cases.mjs --strict && node tests/suite5000.mjs --strict && node tests/suite5000b.mjs --strict && node tests/suite5000c.mjs --strict && node tests/run-eval.mjs",
     "serve": "npx --yes serve -l 5173 ."
   }
 }

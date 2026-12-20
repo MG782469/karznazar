@@ -1,6 +1,6 @@
 // KarzNazar UI. User text is only ever rendered with textContent — never as HTML,
 // never as a link, never fetched. Only fixed official links are clickable.
-import { analyze, parseCsv, CRITICAL_QUESTIONS } from "./engine.js";
+import { analyze, parseCsv, CRITICAL_QUESTIONS, warmUp } from "./engine.js";
 import { loadModel } from "./model.js";
 import { UI, UI2, REASONS, OFFICIAL_LINKS, DEMOS, COMPARE, COST, FOLLOW, SITUATIONS, PROOF, VERIFY_LINKS } from "./i18n.js";
 import { loanCost } from "./cost.js";
@@ -32,6 +32,9 @@ async function init() {
     loadJson("data/model.json").catch(() => null), fetch("data/test-messages.csv").then((r) => r.text()),
   ]);
   ctx = { rules, directory, model: modelJson ? loadModel(modelJson) : null };
+  // Warm the checker while the page is idle so the first real check is instant.
+  const idle = window.requestIdleCallback || ((f) => setTimeout(f, 300));
+  idle(() => { try { warmUp(ctx); } catch { /* warm-up is optional */ } });
   for (const r of parseCsv(csv)) demoRows[r.id] = r.message;
   applyLang();
   bind();

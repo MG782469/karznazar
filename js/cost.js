@@ -8,7 +8,7 @@ import { numberWords } from "./numwords.js";
 const DEV = "०१२३४५६७८९";
 const ROLE_WORDS = {
   fee: ["processing fee", "processing charge", "file charge", "fee", "fees", "charge", "charges", "deduct", "deducted", "deduction", "kat ke", "kaat ke", "katega", "kategi", "kat jayega", "gst", "insurance", "शुल्क", "फीस", "चार्ज", "कटेंगे", "कटेगा", "काटकर"],
-  received: ["milenge", "milega", "milegi", "receive", "received", "you get", "you will get", "in hand", "haath mein", "credited", "credit hoga", "disbursed", "disburse", "मिलेंगे", "मिलेगा", "मिलेगी", "हाथ में"],
+  received: ["milenge", "milega", "milegi", "receive", "received", "you get", "you will get", "in hand", "haath mein", "credited", "credit hoga", "disbursed", "disburse", "disbursal", "net disbursal", "disbursement", "net amount", "मिलेंगे", "मिलेगा", "मिलेगी", "हाथ में"],
   repay: ["repay", "repayment", "wapas", "vapas", "lautana", "lautane", "chukana", "chukane", "return", "pay back", "total payable", "payable", "वापस", "लौटाने", "लौटाना", "चुकाने", "चुकाना"],
   loan: ["loan", "loan amount", "approved", "sanctioned", "sanction", "offer", "लोन", "ऋण", "स्वीकृत"],
 };
@@ -37,6 +37,12 @@ export function loanCost(text) {
     const n = parseInt(m[1], 10), u = m[2];
     const days = /hafte|hafton|week|सप्ताह/.test(u) ? n * 7 : /mahine|month|महीने|महीना/.test(u) ? n * 30 : n;
     if (out.days == null && days > 0 && days <= 3650) out.days = days;
+    durSpans.push([m.index, m.index + m[0].length]);
+  }
+  // "Payable: ₹21,000 on day 10" / "by day 30".
+  for (const m of t.matchAll(/(?<![\p{L}])(?:on |by |after )?day\s*([0-9]{1,4})(?![0-9])/gu)) {
+    const n = parseInt(m[1], 10);
+    if (out.days == null && n > 0 && n <= 3650) out.days = n;
     durSpans.push([m.index, m.index + m[0].length]);
   }
 

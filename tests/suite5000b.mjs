@@ -3,7 +3,7 @@
 // Expected answers are fixed by construction (never by asking the engine).
 //   node tests/suite5000b.mjs [--json out.json] [--strict]
 import fs from "node:fs";
-import { analyze, LIMITS } from "../js/engine.js";
+import { analyze, LIMITS, warmUp } from "../js/engine.js";
 import { loadModel } from "../js/model.js";
 import { loanCost } from "../js/cost.js";
 
@@ -174,6 +174,7 @@ fill(500, function n8() { const b = pick(base); const k = pick(Object.keys(TRANS
 
 // ---------------------------------------------------------------- run
 if (cases.length !== 5000) throw new Error("suite has " + cases.length);
+warmUp(ctx); // the app warms the checker while idle after loading
 const results = []; const t0 = performance.now();
 for (const c of cases) {
   let ok = false, got = "", err = null;

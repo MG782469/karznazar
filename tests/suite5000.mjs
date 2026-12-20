@@ -6,7 +6,7 @@
 //   node tests/suite5000.mjs            → summary + failures grouped by category
 //   node tests/suite5000.mjs --json f   → also write every failure to file f
 import fs from "node:fs";
-import { analyze, LIMITS, CRITICAL_QUESTIONS } from "../js/engine.js";
+import { analyze, LIMITS, CRITICAL_QUESTIONS, warmUp } from "../js/engine.js";
 import { loadModel } from "../js/model.js";
 import { loanCost } from "../js/cost.js";
 import { numberWords } from "../js/numwords.js";
@@ -265,6 +265,7 @@ fill(150, () => { const b = pick(highPool); const k = pick(["same-twice", "trail
 // ---------------------------------------------------------------- run
 if (cases.length !== 5000) throw new Error("suite has " + cases.length + " cases, expected 5000");
 const results = [];
+warmUp(ctx); // the app warms the checker while idle after loading
 const t0 = performance.now();
 for (const c of cases) {
   let ok = false, got = "", err = null;
